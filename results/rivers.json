@@ -1,0 +1,89 @@
+{
+ "what": "node tools/bots.mjs",
+ "lands": 200,
+ "ledger": {
+  "water": 4.313539664761289e-11,
+  "silt": 2.0708582887662578e-13
+ },
+ "table": [
+  {
+   "habit": "nothing",
+   "reached": 200,
+   "lands": 200,
+   "minutes": 40.2,
+   "shortest": 33.9,
+   "longest": 49.3,
+   "bendiness": 1.58,
+   "lakes": 1,
+   "cutoffs": 3,
+   "villages": 37,
+   "apart": 0
+  },
+  {
+   "habit": "left",
+   "reached": 200,
+   "lands": 200,
+   "minutes": 35.8,
+   "shortest": 33.3,
+   "longest": 38.9,
+   "bendiness": 1.59,
+   "lakes": 0,
+   "cutoffs": 1,
+   "villages": 33,
+   "apart": 94
+  },
+  {
+   "habit": "right",
+   "reached": 200,
+   "lands": 200,
+   "minutes": 36.1,
+   "shortest": 33.7,
+   "longest": 39.2,
+   "bendiness": 1.63,
+   "lakes": 1,
+   "cutoffs": 3,
+   "villages": 35,
+   "apart": 100
+  },
+  {
+   "habit": "swing",
+   "reached": 200,
+   "lands": 200,
+   "minutes": 46.3,
+   "shortest": 39.2,
+   "longest": 52.6,
+   "bendiness": 1.66,
+   "lakes": 1,
+   "cutoffs": 7,
+   "villages": 40,
+   "apart": 74
+  },
+  {
+   "habit": "rest",
+   "reached": 200,
+   "lands": 200,
+   "minutes": 44.6,
+   "shortest": 41.5,
+   "longest": 48.9,
+   "bendiness": 1.66,
+   "lakes": 1,
+   "cutoffs": 6,
+   "villages": 41,
+   "apart": 90
+  },
+  {
+   "habit": "rush",
+   "reached": 200,
+   "lands": 200,
+   "minutes": 35.2,
+   "shortest": 31.5,
+   "longest": 42.7,
+   "bendiness": 1.48,
+   "lakes": 1,
+   "cutoffs": 2,
+   "villages": 34,
+   "apart": 74
+  }
+ ],
+ "notAtSea": []
+}

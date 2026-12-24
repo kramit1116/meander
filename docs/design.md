@@ -102,6 +102,15 @@ People float lamps, and leave you the first handful of a harvest. That is all we
 
 ![The map from the prototype: the dyed beds of each seven years, two old lakes, villages as red dots](pictures/map.jpg)
 
+## What milestone 1 changed
+
+The figures are in `results/` (`node tools/bots.mjs`, `node tools/lean.mjs 40`). No person has tried it.
+
+- **The long hills stand in the middle of the valley**, five of them, ragged, now to one side of the axis and now to the other. The old trough leads the front to the upper end of each, so both sides are open when it arrives.
+- **A deliberate lean chooses the side.** Held for three seconds on the way in, it settles which side and the water remembers it; a touch does not. Without this, a slow front drifted back after the lean ended.
+- **A village's place depends on the land**, not on how fast the water happened to run there. Before, a half-second touch changed a third of the villages by chaos alone, which hid the choice.
+- **A lean held past seven seconds slowly loses force**, so that a hand that never lets go still reaches the sea in about the same time.
+
 ## Look
 
 A **tinted relief, painted by somebody who walked there.** Matt colours, no gloss, no outlines, faint contour lines that lie on the land like a pencil's. Things are dabs: a tree is one round stroke, a house one warm corner. No cute faces.

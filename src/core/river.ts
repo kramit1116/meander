@@ -206,7 +206,7 @@ export class River {
     d = Math.atan2(Math.sin(d), Math.cos(d));
     this.heading = clamp(this.heading + clamp(d, -1, 1) * Math.min(1, dt * 1.2), -1.9, 1.9);
     const T = z(h.x + Math.cos(this.heading) * DS, h.y + Math.sin(this.heading) * DS), climb = Math.max(0, T - h.b - 1);
-    const pace = this.hand.pace > 0 ? 1.2 : this.hand.pace < 0 ? 0.75 : 1;
+    const pace = this.hand.pace > 0 ? 1.17 : this.hand.pace < 0 ? 0.75 : 1;
     this.speed = ((1.54 - 0.3 * smooth(0.3, 0.65, h.x / L)) * pace) / (1 + climb / 18);
     this.gone += this.speed * dt;
     if (this.gone < DS) return;
