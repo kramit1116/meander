@@ -4,18 +4,26 @@
  */
 import { C, L, Land, NX, NY, SEA_X, W, sample } from './land.ts';
 import { clamp, rng, smooth } from './rng.ts';
+import { light } from './season.ts';
 
 export const STEP = 0.1, YEAR = 60, DS = 9;
 
 /** lean: -1 left, 1 right. pace: -1 rest, 1 rush. */
 export interface Hand { lean: -1 | 0 | 1; pace: -1 | 0 | 1 }
 
+/** What the hand was doing when a stretch of the river was first laid. */
+export type How = 'rest' | 'rush' | 'left' | 'right' | 'flow';
+export const howOf = (h: Hand): How => (h.pace < 0 ? 'rest' : h.pace > 0 ? 'rush' : h.lean < 0 ? 'left' : h.lean > 0 ? 'right' : 'flow');
+
 /** One short length of the river. V water in the bed, F over the banks, S silt carried. */
-export interface Node { x: number; y: number; b: number; V: number; F: number; S: number; q: number; w: number; v: number; h: number; r1: number }
+export interface Node { x: number; y: number; b: number; V: number; F: number; S: number; q: number; w: number; v: number; h: number; r1: number; born: number; how: How }
 
 export interface Lake { pts: { x: number; y: number; w: number; z: number }[]; V: number; V0: number; t: number }
-export interface Village { x: number; y: number; homes: number; room: number; good: number; since: number }
-export interface Event { t: number; kind: 'lake' | 'joined' | 'village' | 'lost' | 'sea'; x: number; y: number }
+/** Why a village is there. It only says what the run itself knows: when the water came, and what you did then. */
+export interface Why { year: number; how: How; tick: number }
+export interface Village { x: number; y: number; homes: number; room: number; good: number; since: number; why: Why; bridge: { x: number; y: number; turn: number; span: number } | null; flooded: number }
+export type Kind = 'cattle' | 'kites' | 'grown' | 'lamps' | 'bend' | 'herons' | 'gulls' | 'moss' | 'woods' | 'falls' | 'fish' | 'village' | 'field' | 'birds' | 'walker' | 'lake' | 'bridge' | 'boat' | 'joined' | 'flood' | 'lost' | 'sea';
+export interface Event { t: number; kind: Kind; x: number; y: number }
 
 /** No river cuts below the sea it runs to. */
 const bottom = (x: number) => -2 + Math.max(0, L - x) * 0.0025;
@@ -38,6 +46,9 @@ export class River {
   events: Event[] = [];
   atSea = false;
   seaTime = 0;
+  /** Somebody who was a child in the first village, walking your bank: how far down the river they are. */
+  walker: { along: number; since: number } | null = null;
+  private readonly firsts = new Set<Kind>();
   cutoffs = 0;
   heading = 0;
   /** Water and silt: everything that came in, and where it went. */
@@ -68,7 +79,7 @@ export class River {
   }
 
   private node(x: number, y: number, b: number): Node {
-    return { x, y, b, V: 0, F: 0, S: 0, q: 6, w: 4, v: 0, h: 0, r1: 0 };
+    return { x, y, b, V: 0, F: 0, S: 0, q: 6, w: 4, v: 0, h: 0, r1: 0, born: this.ticks ?? 0, how: howOf(this.hand ?? { lean: 0, pace: 0 }) };
   }
 
   get t() { return this.ticks * STEP; }
@@ -89,6 +100,7 @@ export class River {
       this.since = 0;
       this.wander(5 * STEP);
       this.join();
+      this.living(5 * STEP);
       if (++this.turn === 4) {
         this.turn = 0;
         this.stamp();
@@ -392,6 +404,74 @@ export class River {
     }
   }
 
+  private first(kind: Kind, x: number, y: number) {
+    if (this.firsts.has(kind)) return;
+    this.firsts.add(kind);
+    this.events.push({ t: this.t, kind, x, y });
+  }
+
+  /** What happens between the years: life arrives, floods reach the low houses, and somebody walks beside you. */
+  private living(dt: number) {
+    const N = this.nodes, mid = N[N.length >> 1]!;
+    if (this.year > 0.4) this.first('moss', mid.x, mid.y);
+    if (N.length > 12 && N[N.length - 8]!.b - this.head.b > 9) this.first('falls', this.head.x, this.head.y);
+    if (this.year > 2.2) this.first('woods', mid.x, mid.y);
+    if (this.year > 4 && mid.w > 6) this.first('fish', mid.x, mid.y);
+    if (this.villages.length && light(this.year).lamps > 0.9) this.first('lamps', this.villages[0]!.x, this.villages[0]!.y);
+    // Herons stand where the water first turns back on itself.
+    if (this.year > 9) {
+      for (let i = 10; i < N.length - 10; i += 3) {
+        const a = N[i - 6]!, o = N[i]!, b = N[i + 6]!, turned = Math.atan2(b.y - o.y, b.x - o.x) - Math.atan2(o.y - a.y, o.x - a.x);
+        if (Math.abs(Math.atan2(Math.sin(turned), Math.cos(turned))) > 1.5) {
+          this.first('bend', o.x, o.y);
+          break;
+        }
+      }
+    }
+    if (this.year > 8.8 && this.villages.length) this.first('herons', mid.x, mid.y);
+    // Cattle come down to the old beds, and in the clear evenings children fly kites.
+    if (this.year > 11.5 && this.villages.length > 2) this.first('cattle', this.villages[1]!.x, this.villages[1]!.y);
+    if (this.year > 17.8 && this.villages.length > 4) this.first('kites', this.villages[2]!.x, this.villages[2]!.y);
+    // The child of the first village is grown, and walks taller.
+    if (this.walker && this.year > this.walker.since + 8) {
+      const at = this.walkerAt()!;
+      this.first('grown', at.x, at.y);
+    }
+    if (this.head.x > L * 0.72) this.first('gulls', this.head.x, this.head.y);
+    if (this.lakes.length && this.year > 4) this.first('birds', this.lakes[0]!.pts[0]!.x, this.lakes[0]!.pts[0]!.y);
+    // In the rains a river that rushes takes the low houses. What it floods comes back richer.
+    if (this.hand.pace > 0 && this.flow > 1.6) {
+      const year = Math.floor(this.year);
+      for (const v of this.villages) {
+        if (v.flooded === year || !N.some((o) => Math.abs(o.x - v.x) < o.w / 2 + 30 && Math.hypot(o.x - v.x, o.y - v.y) < o.w / 2 + 30)) continue;
+        v.flooded = year;
+        v.homes = Math.max(1, v.homes - 4);
+        v.good = Math.min(1, v.good + 0.12);
+        this.events.push({ t: this.t, kind: 'flood', x: v.x, y: v.y });
+      }
+    }
+    if (!this.walker && this.year >= 6 && this.villages.length) {
+      const v = this.villages[0]!;
+      let best = 0, d = Infinity;
+      N.forEach((o, i) => {
+        const e = Math.hypot(o.x - v.x, o.y - v.y);
+        if (e < d) [d, best] = [e, i];
+      });
+      this.walker = { along: best * DS, since: this.year };
+      this.first('walker', v.x, v.y);
+    }
+    // They walk on down as you do, never ahead of the water.
+    if (this.walker) this.walker.along = Math.min(this.walker.along + 1.1 * dt, Math.max(0, (N.length - 8) * DS));
+  }
+
+  /** Where the walker is: beside the water. */
+  walkerAt(): { x: number; y: number } | null {
+    if (!this.walker) return null;
+    const i = clamp(Math.floor(this.walker.along / DS), 1, this.nodes.length - 2), a = this.nodes[i - 1]!, o = this.nodes[i]!, b = this.nodes[i + 1]!;
+    const tx = b.x - a.x, ty = b.y - a.y, m = Math.hypot(tx, ty) || 1, side = o.w / 2 + 7;
+    return { x: o.x - (ty / m) * side, y: o.y + (tx / m) * side };
+  }
+
   /** Once a year: people come to good places by the water, grow, and leave when it takes their houses or goes away. */
   private settle() {
     const N = this.nodes, year = this.year;
@@ -406,9 +486,17 @@ export class River {
         this.events.push({ t: this.t, kind: 'lost', x: v.x, y: v.y });
       } else if (d > 130) v.homes = Math.max(0, v.homes - 1);
       else v.homes = Math.min(v.room, v.homes + 0.5 + 1.2 * v.good);
+      if (v.homes >= 6) this.first('field', v.x, v.y);
+      // A village grown large enough puts a bridge across the water beside it, and boats follow.
+      if (!v.bridge && v.homes >= 14 && d < 70) {
+        const i = N.indexOf(near), a = N[Math.max(0, i - 1)]!, b = N[Math.min(N.length - 1, i + 1)]!;
+        v.bridge = { x: near.x, y: near.y, turn: Math.atan2(b.y - a.y, b.x - a.x), span: near.w + 9 };
+        this.events.push({ t: this.t, kind: 'bridge', x: near.x, y: near.y });
+        if (near.w > 10) this.first('boat', near.x, near.y);
+      }
     }
     this.villages = this.villages.filter((v) => v.homes > 0);
-    if (N.length < 60) return;
+    if (N.length < 30) return;
     // Places belong to the land, not to a dice: the same spot is as good in every river of this seed. Only the water differs.
     if (!this.spots) {
       const g = rng(this.seed * 13 + 5);
@@ -428,9 +516,11 @@ export class River {
       if (!o || d < o.w / 2 + 11 || d > o.w / 2 + 48 || near(x, y)) continue;
       const at = (a: number, b: number) => sample(this.g, a, b);
       const up = at(x, y) - (o.b + this.depth(o)), steep = Math.hypot(at(x + 8, y) - at(x - 8, y), at(x, y + 8) - at(x, y - 8)) / 16;
-      if (up < 0.8 || up > 16 || steep > 0.32) continue;
+      // In the mountains people take what ground there is.
+      const hill = 1 - smooth(0.36, 0.58, x / L);
+      if (up < 0.8 || up > 16 + 26 * hill || steep > 0.32 + 0.5 * hill) continue;
       // The same place is as good in every river of this land; the water only decides whether it is reached.
-      const good = clamp(0.45 + s.rich - steep, 0, 1);
+      const good = clamp(0.45 + s.rich - steep * (1 - 0.7 * hill), 0, 1);
       if (good > 0.25 + s.luck * 0.7) want.push({ x, y, good, by: s.luck });
     }
     want.sort((a, b) => a.by - b.by);
@@ -438,7 +528,13 @@ export class River {
     for (const { x, y, good } of want) {
       if (made >= 8) break;
       if (near(x, y)) continue;
-      this.villages.push({ x, y, homes: 3, room: 7 + Math.round(20 * good), good, since: year });
+      let by = N[0]!, d = Infinity;
+      for (const o of N) {
+        const e = Math.hypot(o.x - x, o.y - y);
+        if (e < d) [d, by] = [e, o];
+      }
+      const why: Why = { year: Math.floor(by.born / (YEAR / STEP)) + 1, how: by.how, tick: by.born };
+      this.villages.push({ x, y, homes: 3, room: 7 + Math.round(20 * good), good, since: year, why, bridge: null, flooded: -1 });
       this.events.push({ t: this.t, kind: 'village', x, y });
       made++;
     }

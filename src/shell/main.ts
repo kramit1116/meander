@@ -71,6 +71,16 @@ function live(dt: number) {
   }
 }
 
+/** For somebody who cannot see the valley: why each new village is there, said once. */
+let told = 0;
+function tell() {
+  if (river.villages.length === 0) return;
+  const newest = river.villages[river.villages.length - 1]!;
+  if (newest.why.tick === told) return;
+  told = newest.why.tick;
+  $('tell').textContent = word(`why_${newest.why.how}`).replace('{n}', String(newest.why.year));
+}
+
 function words() {
   document.documentElement.lang = lang;
   document.title = word('title');
@@ -173,6 +183,7 @@ function frame(now: number) {
       sinceLand = sinceWater = 0;
     }
     live(dt);
+    tell();
     if (river.year > 0.2 || !spoken) say();
     spoken = true;
     // Let the river run on a moment into the salt water, then turn round.

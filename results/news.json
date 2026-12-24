@@ -1,0 +1,855 @@
+{
+ "what": "node tools/news.mjs",
+ "rows": [
+  {
+   "seed": 1,
+   "habit": "nothing",
+   "minutes": 39.3,
+   "longestQuietMinutes": 2,
+   "quietFromMinute": 18,
+   "news": [
+    {
+     "kind": "moss",
+     "minute": 0.4
+    },
+    {
+     "kind": "falls",
+     "minute": 0.9
+    },
+    {
+     "kind": "woods",
+     "minute": 2.2
+    },
+    {
+     "kind": "village",
+     "minute": 3
+    },
+    {
+     "kind": "lamps",
+     "minute": 3.8
+    },
+    {
+     "kind": "fish",
+     "minute": 4
+    },
+    {
+     "kind": "walker",
+     "minute": 6
+    },
+    {
+     "kind": "field",
+     "minute": 6
+    },
+    {
+     "kind": "herons",
+     "minute": 8.8
+    },
+    {
+     "kind": "cattle",
+     "minute": 11.5
+    },
+    {
+     "kind": "bridge",
+     "minute": 12
+    },
+    {
+     "kind": "grown",
+     "minute": 14
+    },
+    {
+     "kind": "kites",
+     "minute": 17.8
+    },
+    {
+     "kind": "boat",
+     "minute": 18
+    },
+    {
+     "kind": "bend",
+     "minute": 25
+    },
+    {
+     "kind": "gulls",
+     "minute": 27.4
+    },
+    {
+     "kind": "lake",
+     "minute": 33.9
+    },
+    {
+     "kind": "birds",
+     "minute": 33.9
+    },
+    {
+     "kind": "sea",
+     "minute": 39.3
+    }
+   ]
+  },
+  {
+   "seed": 2,
+   "habit": "left",
+   "minutes": 36.7,
+   "longestQuietMinutes": 2.2,
+   "quietFromMinute": 8.8,
+   "news": [
+    {
+     "kind": "moss",
+     "minute": 0.4
+    },
+    {
+     "kind": "falls",
+     "minute": 0.9
+    },
+    {
+     "kind": "woods",
+     "minute": 2.2
+    },
+    {
+     "kind": "village",
+     "minute": 3
+    },
+    {
+     "kind": "lamps",
+     "minute": 3.8
+    },
+    {
+     "kind": "fish",
+     "minute": 4
+    },
+    {
+     "kind": "walker",
+     "minute": 6
+    },
+    {
+     "kind": "field",
+     "minute": 6
+    },
+    {
+     "kind": "herons",
+     "minute": 8.8
+    },
+    {
+     "kind": "cattle",
+     "minute": 11.5
+    },
+    {
+     "kind": "bridge",
+     "minute": 12
+    },
+    {
+     "kind": "grown",
+     "minute": 14
+    },
+    {
+     "kind": "boat",
+     "minute": 16
+    },
+    {
+     "kind": "kites",
+     "minute": 17.8
+    },
+    {
+     "kind": "gulls",
+     "minute": 25.9
+    },
+    {
+     "kind": "bend",
+     "minute": 28.9
+    },
+    {
+     "kind": "sea",
+     "minute": 36.7
+    }
+   ]
+  },
+  {
+   "seed": 3,
+   "habit": "right",
+   "minutes": 34.6,
+   "longestQuietMinutes": 1.3,
+   "quietFromMinute": 0.9,
+   "news": [
+    {
+     "kind": "moss",
+     "minute": 0.4
+    },
+    {
+     "kind": "falls",
+     "minute": 0.9
+    },
+    {
+     "kind": "woods",
+     "minute": 2.2
+    },
+    {
+     "kind": "village",
+     "minute": 3
+    },
+    {
+     "kind": "lamps",
+     "minute": 3.8
+    },
+    {
+     "kind": "fish",
+     "minute": 4
+    },
+    {
+     "kind": "walker",
+     "minute": 6
+    },
+    {
+     "kind": "field",
+     "minute": 6
+    },
+    {
+     "kind": "herons",
+     "minute": 8.8
+    },
+    {
+     "kind": "cattle",
+     "minute": 11.5
+    },
+    {
+     "kind": "bridge",
+     "minute": 12
+    },
+    {
+     "kind": "grown",
+     "minute": 14
+    },
+    {
+     "kind": "kites",
+     "minute": 17.8
+    },
+    {
+     "kind": "boat",
+     "minute": 18
+    },
+    {
+     "kind": "gulls",
+     "minute": 22.9
+    },
+    {
+     "kind": "bend",
+     "minute": 24.2
+    },
+    {
+     "kind": "sea",
+     "minute": 34.6
+    }
+   ]
+  },
+  {
+   "seed": 4,
+   "habit": "swing",
+   "minutes": 48.4,
+   "longestQuietMinutes": 3,
+   "quietFromMinute": 25,
+   "news": [
+    {
+     "kind": "moss",
+     "minute": 0.4
+    },
+    {
+     "kind": "falls",
+     "minute": 0.9
+    },
+    {
+     "kind": "woods",
+     "minute": 2.2
+    },
+    {
+     "kind": "village",
+     "minute": 3
+    },
+    {
+     "kind": "lamps",
+     "minute": 3.8
+    },
+    {
+     "kind": "fish",
+     "minute": 4
+    },
+    {
+     "kind": "walker",
+     "minute": 6
+    },
+    {
+     "kind": "field",
+     "minute": 6
+    },
+    {
+     "kind": "herons",
+     "minute": 8.8
+    },
+    {
+     "kind": "cattle",
+     "minute": 11.5
+    },
+    {
+     "kind": "bridge",
+     "minute": 12
+    },
+    {
+     "kind": "grown",
+     "minute": 14
+    },
+    {
+     "kind": "boat",
+     "minute": 16
+    },
+    {
+     "kind": "kites",
+     "minute": 17.8
+    },
+    {
+     "kind": "bend",
+     "minute": 29.8
+    },
+    {
+     "kind": "gulls",
+     "minute": 36.4
+    },
+    {
+     "kind": "lake",
+     "minute": 39.9
+    },
+    {
+     "kind": "birds",
+     "minute": 39.9
+    },
+    {
+     "kind": "joined",
+     "minute": 41.3
+    },
+    {
+     "kind": "sea",
+     "minute": 48.4
+    }
+   ]
+  },
+  {
+   "seed": 5,
+   "habit": "rest",
+   "minutes": 43.1,
+   "longestQuietMinutes": 2.5,
+   "quietFromMinute": 9,
+   "news": [
+    {
+     "kind": "moss",
+     "minute": 0.4
+    },
+    {
+     "kind": "falls",
+     "minute": 1
+    },
+    {
+     "kind": "woods",
+     "minute": 2.2
+    },
+    {
+     "kind": "village",
+     "minute": 3
+    },
+    {
+     "kind": "lamps",
+     "minute": 3.8
+    },
+    {
+     "kind": "fish",
+     "minute": 4
+    },
+    {
+     "kind": "walker",
+     "minute": 6
+    },
+    {
+     "kind": "field",
+     "minute": 6
+    },
+    {
+     "kind": "herons",
+     "minute": 8.8
+    },
+    {
+     "kind": "cattle",
+     "minute": 11.5
+    },
+    {
+     "kind": "bridge",
+     "minute": 14
+    },
+    {
+     "kind": "grown",
+     "minute": 14
+    },
+    {
+     "kind": "boat",
+     "minute": 16
+    },
+    {
+     "kind": "kites",
+     "minute": 17.8
+    },
+    {
+     "kind": "bend",
+     "minute": 27.3
+    },
+    {
+     "kind": "gulls",
+     "minute": 29.3
+    },
+    {
+     "kind": "lake",
+     "minute": 32.4
+    },
+    {
+     "kind": "birds",
+     "minute": 32.4
+    },
+    {
+     "kind": "sea",
+     "minute": 43.1
+    }
+   ]
+  },
+  {
+   "seed": 6,
+   "habit": "rush",
+   "minutes": 35.6,
+   "longestQuietMinutes": 2,
+   "quietFromMinute": 4,
+   "news": [
+    {
+     "kind": "moss",
+     "minute": 0.4
+    },
+    {
+     "kind": "falls",
+     "minute": 0.8
+    },
+    {
+     "kind": "woods",
+     "minute": 2.2
+    },
+    {
+     "kind": "village",
+     "minute": 3
+    },
+    {
+     "kind": "lamps",
+     "minute": 3.8
+    },
+    {
+     "kind": "fish",
+     "minute": 4
+    },
+    {
+     "kind": "walker",
+     "minute": 6
+    },
+    {
+     "kind": "field",
+     "minute": 6
+    },
+    {
+     "kind": "flood",
+     "minute": 7.5
+    },
+    {
+     "kind": "herons",
+     "minute": 8.8
+    },
+    {
+     "kind": "cattle",
+     "minute": 11.5
+    },
+    {
+     "kind": "bridge",
+     "minute": 12
+    },
+    {
+     "kind": "grown",
+     "minute": 14
+    },
+    {
+     "kind": "kites",
+     "minute": 17.8
+    },
+    {
+     "kind": "boat",
+     "minute": 18
+    },
+    {
+     "kind": "bend",
+     "minute": 21.1
+    },
+    {
+     "kind": "gulls",
+     "minute": 25.6
+    },
+    {
+     "kind": "lake",
+     "minute": 34.1
+    },
+    {
+     "kind": "birds",
+     "minute": 34.1
+    },
+    {
+     "kind": "sea",
+     "minute": 35.6
+    }
+   ]
+  },
+  {
+   "seed": 7,
+   "habit": "nothing",
+   "minutes": 43.5,
+   "longestQuietMinutes": 2.2,
+   "quietFromMinute": 8.8,
+   "news": [
+    {
+     "kind": "moss",
+     "minute": 0.4
+    },
+    {
+     "kind": "falls",
+     "minute": 0.9
+    },
+    {
+     "kind": "woods",
+     "minute": 2.2
+    },
+    {
+     "kind": "village",
+     "minute": 3
+    },
+    {
+     "kind": "lamps",
+     "minute": 3.8
+    },
+    {
+     "kind": "fish",
+     "minute": 4
+    },
+    {
+     "kind": "walker",
+     "minute": 6
+    },
+    {
+     "kind": "field",
+     "minute": 6
+    },
+    {
+     "kind": "herons",
+     "minute": 8.8
+    },
+    {
+     "kind": "cattle",
+     "minute": 11.5
+    },
+    {
+     "kind": "bridge",
+     "minute": 13
+    },
+    {
+     "kind": "grown",
+     "minute": 14
+    },
+    {
+     "kind": "boat",
+     "minute": 15
+    },
+    {
+     "kind": "kites",
+     "minute": 17.8
+    },
+    {
+     "kind": "bend",
+     "minute": 20.6
+    },
+    {
+     "kind": "gulls",
+     "minute": 29.9
+    },
+    {
+     "kind": "lake",
+     "minute": 32.7
+    },
+    {
+     "kind": "birds",
+     "minute": 32.7
+    },
+    {
+     "kind": "joined",
+     "minute": 41.6
+    },
+    {
+     "kind": "sea",
+     "minute": 43.5
+    }
+   ]
+  },
+  {
+   "seed": 8,
+   "habit": "left",
+   "minutes": 36.1,
+   "longestQuietMinutes": 2.2,
+   "quietFromMinute": 8.8,
+   "news": [
+    {
+     "kind": "moss",
+     "minute": 0.4
+    },
+    {
+     "kind": "falls",
+     "minute": 0.9
+    },
+    {
+     "kind": "woods",
+     "minute": 2.2
+    },
+    {
+     "kind": "village",
+     "minute": 3
+    },
+    {
+     "kind": "lamps",
+     "minute": 3.8
+    },
+    {
+     "kind": "fish",
+     "minute": 4
+    },
+    {
+     "kind": "walker",
+     "minute": 6
+    },
+    {
+     "kind": "field",
+     "minute": 6
+    },
+    {
+     "kind": "herons",
+     "minute": 8.8
+    },
+    {
+     "kind": "cattle",
+     "minute": 11.5
+    },
+    {
+     "kind": "bridge",
+     "minute": 12
+    },
+    {
+     "kind": "grown",
+     "minute": 14
+    },
+    {
+     "kind": "kites",
+     "minute": 17.8
+    },
+    {
+     "kind": "boat",
+     "minute": 20
+    },
+    {
+     "kind": "gulls",
+     "minute": 25.5
+    },
+    {
+     "kind": "bend",
+     "minute": 26.7
+    },
+    {
+     "kind": "lake",
+     "minute": 34.4
+    },
+    {
+     "kind": "birds",
+     "minute": 34.4
+    },
+    {
+     "kind": "sea",
+     "minute": 36.1
+    }
+   ]
+  },
+  {
+   "seed": 9,
+   "habit": "right",
+   "minutes": 37,
+   "longestQuietMinutes": 2,
+   "quietFromMinute": 6,
+   "news": [
+    {
+     "kind": "moss",
+     "minute": 0.4
+    },
+    {
+     "kind": "falls",
+     "minute": 0.9
+    },
+    {
+     "kind": "woods",
+     "minute": 2.2
+    },
+    {
+     "kind": "village",
+     "minute": 3
+    },
+    {
+     "kind": "lamps",
+     "minute": 3.8
+    },
+    {
+     "kind": "fish",
+     "minute": 4
+    },
+    {
+     "kind": "walker",
+     "minute": 6
+    },
+    {
+     "kind": "field",
+     "minute": 6
+    },
+    {
+     "kind": "herons",
+     "minute": 8.8
+    },
+    {
+     "kind": "cattle",
+     "minute": 11.5
+    },
+    {
+     "kind": "bridge",
+     "minute": 12
+    },
+    {
+     "kind": "grown",
+     "minute": 14
+    },
+    {
+     "kind": "boat",
+     "minute": 15
+    },
+    {
+     "kind": "kites",
+     "minute": 17.8
+    },
+    {
+     "kind": "bend",
+     "minute": 20.3
+    },
+    {
+     "kind": "lake",
+     "minute": 25.3
+    },
+    {
+     "kind": "birds",
+     "minute": 25.3
+    },
+    {
+     "kind": "gulls",
+     "minute": 25.8
+    },
+    {
+     "kind": "sea",
+     "minute": 37
+    }
+   ]
+  },
+  {
+   "seed": 10,
+   "habit": "swing",
+   "minutes": 50.6,
+   "longestQuietMinutes": 2,
+   "quietFromMinute": 6,
+   "news": [
+    {
+     "kind": "moss",
+     "minute": 0.4
+    },
+    {
+     "kind": "falls",
+     "minute": 0.9
+    },
+    {
+     "kind": "woods",
+     "minute": 2.2
+    },
+    {
+     "kind": "village",
+     "minute": 3
+    },
+    {
+     "kind": "lamps",
+     "minute": 3.8
+    },
+    {
+     "kind": "fish",
+     "minute": 4
+    },
+    {
+     "kind": "walker",
+     "minute": 6
+    },
+    {
+     "kind": "field",
+     "minute": 6
+    },
+    {
+     "kind": "herons",
+     "minute": 8.8
+    },
+    {
+     "kind": "cattle",
+     "minute": 11.5
+    },
+    {
+     "kind": "bridge",
+     "minute": 12
+    },
+    {
+     "kind": "boat",
+     "minute": 14
+    },
+    {
+     "kind": "grown",
+     "minute": 14
+    },
+    {
+     "kind": "kites",
+     "minute": 17.8
+    },
+    {
+     "kind": "bend",
+     "minute": 24
+    },
+    {
+     "kind": "gulls",
+     "minute": 35.4
+    },
+    {
+     "kind": "lake",
+     "minute": 42.1
+    },
+    {
+     "kind": "birds",
+     "minute": 42.1
+    },
+    {
+     "kind": "joined",
+     "minute": 50.1
+    },
+    {
+     "kind": "sea",
+     "minute": 50.6
+    }
+   ]
+  }
+ ]
+}

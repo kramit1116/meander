@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { C, L, NX, NY, W, cellOf, longways, sample } from '../core/land.ts';
 import { rng } from '../core/rng.ts';
+import { light, type Light } from '../core/season.ts';
 import type { River, Node, Village } from '../core/river.ts';
 
 const hex = (h: string) => new T.Color(h).toArray() as [number, number, number];
@@ -31,6 +32,16 @@ export class View {
   private readonly lampSkin: T.ShaderMaterial;
   private readonly lamps: T.Points;
   private dusk = 0;
+  private readonly rain: T.LineSegments;
+  private readonly bridges: T.InstancedMesh;
+  private readonly walker = new T.Group();
+  private season: Light = light(0);
+  private readonly fish: T.Points;
+  private readonly birds: T.InstancedMesh;
+  private readonly boats: T.InstancedMesh;
+  private readonly cattle: T.InstancedMesh;
+  private readonly kites: T.InstancedMesh;
+  private clock = 0;
   /** How much of the evening has come, 0 to 1. */
   evening = 0;
   /** Seconds into the tune of the whole river: a lamp is lit when its moment has come. */
@@ -78,7 +89,40 @@ export class View {
     });
     this.lamps = new T.Points(new T.BufferGeometry(), this.lampSkin);
     this.lamps.frustumCulled = false;
-    this.scene.add(ground, this.water, sea, this.trees, this.huts, this.lamps);
+    this.bridges = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial({ color: '#6b4a32' }), 200);
+    this.bridges.frustumCulled = false;
+    // A small figure with a bundle, and one lamp a little apart from the others.
+    const dress = new T.MeshLambertMaterial({ color: '#b8694f' });
+    const body = new T.Mesh(new T.ConeGeometry(2.6, 7, 6), dress), head = new T.Mesh(new T.IcosahedronGeometry(1.5, 0), dress);
+    const bundle = new T.Mesh(new T.IcosahedronGeometry(1.7, 0), new T.MeshLambertMaterial({ color: '#efe6cf' }));
+    body.position.y = 3.5;
+    head.position.y = 8;
+    bundle.position.set(-1.8, 6.5, 0);
+    this.walker.add(body, head, bundle);
+    this.walker.visible = false;
+    const drops = new Float32Array(700 * 6), g = rng(11);
+    for (let i = 0; i < 700; i++) {
+      const x = (g() - 0.5) * 520, y = g() * 260, z = (g() - 0.5) * 520;
+      drops.set([x, y, z, x - 1, y - 11, z], i * 6);
+    }
+    const falling = new T.BufferGeometry();
+    falling.setAttribute('position', new T.BufferAttribute(drops, 3));
+    this.rain = new T.LineSegments(falling, new T.LineBasicMaterial({ color: '#dfe9ee', transparent: true, opacity: 0, depthWrite: false }));
+    this.rain.frustumCulled = false;
+    this.fish = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ color: '#ffffff', size: 3, sizeAttenuation: false, transparent: true, depthWrite: false }));
+    // A bird is a small bent stroke; herons are dark, gulls are white.
+    const wing = new T.BufferGeometry();
+    wing.setAttribute('position', new T.Float32BufferAttribute([0, 0, 0, -3, 1.4, -5, -1.6, 0, 0, 0, 0, 0, -1.6, 0, 0, -3, 1.4, 5], 3));
+    this.birds = new T.InstancedMesh(wing, new T.MeshBasicMaterial({ side: T.DoubleSide }), 60);
+    this.boats = new T.InstancedMesh(new T.ConeGeometry(1.6, 9, 4).rotateZ(-Math.PI / 2).scale(1, 0.55, 1), new T.MeshLambertMaterial({ color: '#5a3b2a' }), 24);
+    this.fish.frustumCulled = this.birds.frustumCulled = this.boats.frustumCulled = false;
+    this.cattle = new T.InstancedMesh(new T.BoxGeometry(3.4, 2, 1.8), new T.MeshLambertMaterial({ color: '#d8cdb8' }), 60);
+    this.kites = new T.InstancedMesh(new T.OctahedronGeometry(2.6, 0).scale(1, 1.25, 0.15), new T.MeshBasicMaterial({ color: '#c9503a' }), 30);
+    this.cattle.frustumCulled = this.kites.frustumCulled = false;
+    this.cattle.count = this.kites.count = 0;
+    this.scene.add(this.cattle, this.kites);
+    this.birds.count = this.boats.count = 0;
+    this.scene.add(ground, this.water, sea, this.trees, this.huts, this.lamps, this.bridges, this.walker, this.rain, this.fish, this.birds, this.boats);
   }
 
   resize(w: number, h: number) {
@@ -116,6 +160,22 @@ export class View {
     this.paintWater(r);
     this.paintHuts(r, lampMoments);
     this.paintTrees(r, fields);
+    this.paintBridges(r);
+  }
+
+  private paintBridges(r: River) {
+    const m = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0);
+    let n = 0;
+    for (const v of r.villages) {
+      const b = v.bridge;
+      // The river may have left its bridge behind; then it stands over dry ground, as old bridges do.
+      if (!b || n >= 200) continue;
+      q.setFromAxisAngle(up, -b.turn);
+      m.compose(new T.Vector3(b.x, sample(r.g, b.x + Math.sin(b.turn) * b.span * 0.6, b.y - Math.cos(b.turn) * b.span * 0.6) + 2.4, b.y), q, new T.Vector3(3, 1.2, b.span + 6));
+      this.bridges.setMatrixAt(n++, m);
+    }
+    this.bridges.count = n;
+    this.bridges.instanceMatrix.needsUpdate = true;
   }
 
   /** Strips of crops round each village, turned the way its first people turned them. */
@@ -158,10 +218,11 @@ export class View {
 
   private paintWater(r: River) {
     const P: number[] = [], I: number[] = [], K: number[] = [];
-    const strip = (n: readonly { x: number; y: number; w: number }[], lift: (i: number) => number, tint: RGB) => {
+    const strip = (n: readonly { x: number; y: number; w: number }[], lift: (i: number) => number, tint: RGB, tip = 0) => {
       const s = P.length / 3;
       n.forEach((o, i) => {
-        const a = n[Math.max(0, i - 1)]!, b = n[Math.min(n.length - 1, i + 1)]!, m = Math.hypot(b.x - a.x, b.y - a.y) || 1, h = Math.max(o.w * 0.5, 3.2), z = lift(i);
+        const a = n[Math.max(0, i - 1)]!, b = n[Math.min(n.length - 1, i + 1)]!, m = Math.hypot(b.x - a.x, b.y - a.y) || 1, // The front is a tongue of water, not a cut end.
+        h = Math.max(o.w * 0.5, 3.2) * (tip ? Math.sqrt(Math.min(1, (n.length - 1 - i + 0.25) / tip)) : 1), z = lift(i);
         P.push(o.x + ((b.y - a.y) / m) * h, z, o.y - ((b.x - a.x) / m) * h, o.x - ((b.y - a.y) / m) * h, z, o.y + ((b.x - a.x) / m) * h);
         K.push(...tint, ...tint);
         if (i) {
@@ -172,7 +233,7 @@ export class View {
     };
     const bed: Node[] = r.nodes;
     // Just over the bank: the grid of the ground is coarser than a young river, and would show through it.
-    strip(bed, (i) => bed[i]!.b + r.depth(bed[i]!) + 0.5, [1, 1, 1]);
+    strip(bed, (i) => bed[i]!.b + r.depth(bed[i]!) + 0.5, [1, 1, 1], r.atSea ? 0 : 6);
     for (const lake of r.lakes) if (lake.V > lake.V0 * 0.1) strip(lake.pts, (i) => lake.pts[i]!.z + 0.2, [0.74, 0.8, 0.8]);
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
@@ -206,31 +267,113 @@ export class View {
     this.lamps.geometry = geo;
   }
 
+  /** Fish glitter, birds wheel, boats go down with the water. */
+  private creatures(r: River, still: boolean) {
+    const has = new Set(r.events.map((e) => e.kind)), N = r.nodes, t = still ? 0 : this.clock, m = new T.Matrix4(), q = new T.Quaternion(), one = new T.Vector3(1, 1, 1);
+    const glitter: number[] = [];
+    if (has.has('fish')) {
+      for (let i = 20; i < N.length - 4; i += 3) {
+        const o = N[i]!;
+        if (o.w > 6 && Math.sin(i * 12.9 + t * 2.3) > 0.93) glitter.push(o.x + Math.sin(i * 4.1) * o.w * 0.3, o.b + r.depth(o) + 1, o.y + Math.cos(i * 7.7) * o.w * 0.3);
+      }
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(glitter, 3));
+    this.fish.geometry.dispose();
+    this.fish.geometry = g;
+    let n = 0;
+    const flock = (kind: 'birds' | 'herons' | 'gulls', many: number, high: number, wide: number, colour: string) => {
+      const e = r.events.find((v) => v.kind === kind);
+      if (!e) return;
+      const ink = new T.Color(colour);
+      for (let i = 0; i < many; i++, n++) {
+        const a = t * (0.22 + (i % 5) * 0.02) + i * 2.4, d = wide * (0.5 + ((i * 37) % 10) / 10);
+        q.setFromAxisAngle(new T.Vector3(0, 1, 0), -a - Math.PI / 2);
+        m.compose(new T.Vector3(e.x + Math.cos(a) * d, sample(r.g, e.x, e.y) + high + Math.sin(a * 3 + i) * 3, e.y + Math.sin(a) * d), q, one);
+        this.birds.setMatrixAt(n, m);
+        this.birds.setColorAt(n, ink);
+      }
+    };
+    flock('birds', 14, 24, 30, '#2b3b42');
+    flock('herons', 7, 14, 20, '#4a5560');
+    flock('gulls', 22, 40, 70, '#f7fbf6');
+    this.birds.count = n;
+    this.birds.instanceMatrix.needsUpdate = true;
+    if (this.birds.instanceColor) this.birds.instanceColor.needsUpdate = true;
+    let boats = 0;
+    if (has.has('boat')) {
+      const from = Math.floor(N.length * 0.35), span = N.length - 6 - from;
+      for (let i = 0; i < Math.min(12, r.villages.filter((v) => v.bridge).length) && span > 2; i++) {
+        const at = from + ((i * span) / 12 + t * 0.5) % span, k = Math.floor(at), a = N[k]!, b = N[k + 1]!, f = at - k;
+        q.setFromAxisAngle(new T.Vector3(0, 1, 0), -Math.atan2(b.y - a.y, b.x - a.x));
+        m.compose(new T.Vector3(a.x + (b.x - a.x) * f, a.b + r.depth(a) + 1.3, a.y + (b.y - a.y) * f), q, one);
+        this.boats.setMatrixAt(boats++, m);
+      }
+    }
+    // Cattle stand about beside each village; one red kite goes up from each in the clear evening.
+    let cows = 0, kites = 0;
+    const clear = this.season.warm > 0.4 && this.season.rain < 0.1;
+    r.villages.slice(0, 30).forEach((v, i) => {
+      if (has.has('cattle') && i % 2 === 1) {
+        const d = rng(Math.round(v.x * 3 + 1));
+        for (let k = 0; k < 4 && cows < 60; k++) {
+          const x = v.x + (d() - 0.5) * 50, y = v.y + 24 + d() * 16;
+          if (r.chan[cellOf(x, y)] === r.stamps) continue;
+          m.compose(new T.Vector3(x, sample(r.g, x, y) + 1.1, y), q.setFromAxisAngle(new T.Vector3(0, 1, 0), d() * 6.28), one);
+          this.cattle.setMatrixAt(cows++, m);
+        }
+      }
+      if (has.has('kites') && clear && i % 3 === 2) {
+        const sway = Math.sin(t * 1.3 + i) * 3;
+        m.compose(new T.Vector3(v.x + sway, sample(r.g, v.x, v.y) + 30 + (i % 5) * 4, v.y + sway), q.setFromAxisAngle(new T.Vector3(0, 0, 1), sway * 0.1), one);
+        this.kites.setMatrixAt(kites++, m);
+      }
+    });
+    this.cattle.count = cows;
+    this.kites.count = kites;
+    this.cattle.instanceMatrix.needsUpdate = this.kites.instanceMatrix.needsUpdate = true;
+    this.boats.count = boats;
+    this.boats.instanceMatrix.needsUpdate = true;
+  }
+
   /** `dt` in seconds. With `still`, the view does not glide or swing. */
   draw(r: River, dt: number, still: boolean) {
     const h = r.head, tall = this.cam.aspect < 1;
     // The view swings toward the side that is leaned to, so that a lean is seen at once.
     this.side += ((still ? 0 : r.hand.lean) - this.side) * Math.min(1, dt * 3);
     // It rises as the river grows, and stays behind and above the front, looking over it into what comes.
-    const grown = h.x / L, back = (tall ? 120 : 150) + grown * 70, up = (tall ? 170 : 115) + grown * 60;
+    const grown = h.x / L, back = (tall ? 230 : 210) + grown * 80, up = (tall ? 270 : 160) + grown * 80;
     // Looking back: high over the front, far enough that the snow and every village are in one picture.
     const span = Math.max(500, h.x), e = this.lookingBack
       ? new T.Vector3(h.x + span * (tall ? 0.3 : 0.27), h.b + span * (tall ? 0.5 : 0.36), h.y * 0.3)
       : new T.Vector3(h.x - back, h.b + up, h.y - this.side * 22);
-    const a = this.lookingBack ? new T.Vector3(h.x - span * (tall ? 0.34 : 0.36), h.b, 0) : new T.Vector3(h.x + (tall ? 60 : 90), h.b, h.y + this.side * 34);
-    // Evening comes slowly, never as a jump.
+    const a = this.lookingBack ? new T.Vector3(h.x - span * (tall ? 0.34 : 0.36), h.b, 0) : new T.Vector3(h.x - (tall ? 40 : 10), h.b, h.y + this.side * 34);
+    // Evening comes slowly, never as a jump. The end is one long evening; until then the year turns like a day.
     this.dusk += (this.evening - this.dusk) * (this.placed ? Math.min(1, dt * 0.45) : 1);
-    const night = this.dusk;
-    this.sky.copy(SKY[0]).lerp(SKY[1], night);
+    const now = light(r.year), soft = still ? 0.5 : 1;
+    this.season = { bright: 1 - (1 - now.bright) * soft, warm: now.warm * soft, rain: now.rain * (1 - this.dusk), lamps: now.lamps };
+    const gone = this.dusk, dim = (1 - this.season.bright) * (1 - gone), warm = this.season.warm * (1 - gone);
+    const night = Math.max(gone, dim * 1.1);
+    this.sky.copy(SKY[0]).lerp(new T.Color('#e6b98a'), warm * 0.45).lerp(SKY[1], night);
     (this.scene.fog as T.Fog).color.copy(this.sky);
-    this.waterSkin.color.copy(WATER[0]).lerp(WATER[1], night);
+    this.waterSkin.color.copy(WATER[0]).lerp(new T.Color('#f2d9b8'), warm * 0.7).lerp(WATER[1], night);
     this.seaSkin.color.copy(this.waterSkin.color);
     this.sun.intensity = 1.9 - 1.3 * night;
     this.hemi.intensity = 1.5 - 0.6 * night;
-    this.sun.color.set('#fff4de').lerp(new T.Color('#ff9d63'), night);
+    this.sun.color.set('#fff4de').lerp(new T.Color('#ff9d63'), Math.max(gone, warm * 0.6));
     this.hemi.color.set('#dfe8ea').lerp(new T.Color('#7f9fc4'), night);
-    this.lampSkin.uniforms['night']!.value = night;
-    this.lampSkin.uniforms['time']!.value = this.lampTime;
+    const hour = this.season.lamps * (1 - gone);
+    this.lampSkin.uniforms['night']!.value = Math.max(gone, hour * 0.9);
+    this.lampSkin.uniforms['time']!.value = this.evening ? this.lampTime : hour ? 1e9 : -1;
+    const at = r.walkerAt();
+    this.walker.visible = !!at;
+    this.walker.scale.setScalar(r.walker && r.year > r.walker.since + 8 ? 1.4 : 1);
+    if (at) this.walker.position.set(at.x, sample(r.g, at.x, at.y), at.y);
+    // Rain falls round wherever you are looking.
+    this.clock += dt;
+    this.creatures(r, still);
+    (this.rain.material as T.LineBasicMaterial).opacity = still ? 0 : 0.4 * this.season.rain;
+    this.rain.position.set(h.x, h.b - ((this.clock * 160) % 40), h.y);
     const k = !this.placed ? 1 : Math.min(1, dt * (still ? 0.5 : this.lookingBack ? 0.7 : 1.8));
     this.placed = true;
     this.eye.lerp(e, k);

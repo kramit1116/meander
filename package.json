@@ -19,7 +19,8 @@
     "bots": "node tools/bots.mjs",
     "lean": "node tools/lean.mjs 40",
     "pictures": "npm run build && node tools/pictures.mjs",
-    "loudness": "node tools/loudness.mjs"
+    "loudness": "node tools/loudness.mjs",
+    "news": "node tools/news.mjs"
   },
   "dependencies": {
     "@fontsource/gotu": "^5.3.1",

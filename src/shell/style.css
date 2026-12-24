@@ -14,3 +14,4 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 #quiet { position: fixed; right: 1rem; bottom: calc(0.75rem + env(safe-area-inset-bottom)); font-size: 0.9rem; }
 #look, #again { position: fixed; right: 1rem; top: calc(0.5rem + env(safe-area-inset-top)); }
 [hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

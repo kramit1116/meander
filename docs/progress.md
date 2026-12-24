@@ -3,10 +3,15 @@
 Done: design; milestone 1 (the hand and the river); milestone 2 (the look back): dyed beds, trees, fields, lamps lit
 in the order of the tune, evening light, the tune of the whole river, sound while playing. `results/pictures.json`, `results/loudness.json`.
 
-Next: milestone 3 in `docs/design.md`. Known and not yet done:
+Milestone 3 done: the year that turns like a day (`core/season.ts`), rain, the yearly lamps, floods when you rush in the
+rains, villages with a reason that is tested against the moves, fields, bridges, boats, birds, fish, cattle, kites and the
+walker. `node tools/news.mjs` lists what is new and when (`results/news.json`).
+
+Next: milestone 4 in `docs/design.md` (names, the dam, the delta, the map). Known and not yet done:
 - The simulation runs on the main thread and the ground is rebuilt on the processor every 0.4 s: move to a worker and textures.
 - No saving yet (`core/replay.ts` has the format), no tap-instead-of-hold, no glint or piled water on the leaning side.
-- The front, seen close, is a young river drawn as a flat strip; seasons should make it live.
+- The reason a village came is only said to a screen reader so far; the map (milestone 4) shows it to everyone.
+- Seen close, the river is a flat ribbon: it wants a little movement on it.
 - On a wide screen the look back leaves much empty sky at the sides.
 
 ## Run
