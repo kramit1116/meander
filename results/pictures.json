@@ -1,0 +1,197 @@
+{
+ "what": "node tools/pictures.mjs, software rendering",
+ "rows": [
+  {
+   "seed": 1,
+   "habit": "nothing",
+   "width": 390,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 1,
+   "habit": "nothing",
+   "width": 820,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 1,
+   "habit": "nothing",
+   "width": 1440,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 2,
+   "habit": "left",
+   "width": 390,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 2,
+   "habit": "left",
+   "width": 820,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 2,
+   "habit": "left",
+   "width": 1440,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 3,
+   "habit": "right",
+   "width": 390,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 3,
+   "habit": "right",
+   "width": 820,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 3,
+   "habit": "right",
+   "width": 1440,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 4,
+   "habit": "swing",
+   "width": 390,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 4,
+   "habit": "swing",
+   "width": 820,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 4,
+   "habit": "swing",
+   "width": 1440,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 5,
+   "habit": "rest",
+   "width": 390,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 5,
+   "habit": "rest",
+   "width": 820,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 5,
+   "habit": "rest",
+   "width": 1440,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 6,
+   "habit": "rush",
+   "width": 390,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 6,
+   "habit": "rush",
+   "width": 820,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 6,
+   "habit": "rush",
+   "width": 1440,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 7,
+   "habit": "left",
+   "width": 390,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 7,
+   "habit": "left",
+   "width": 820,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 7,
+   "habit": "left",
+   "width": 1440,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 8,
+   "habit": "swing",
+   "width": 390,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 8,
+   "habit": "swing",
+   "width": 820,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  },
+  {
+   "seed": 8,
+   "habit": "swing",
+   "width": 1440,
+   "riverShareOfLightest": 1,
+   "lampShareOfWarmest": 1,
+   "errors": []
+  }
+ ]
+}

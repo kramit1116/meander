@@ -17,7 +17,9 @@
     "test": "vitest run",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "bots": "node tools/bots.mjs",
-    "lean": "node tools/lean.mjs 40"
+    "lean": "node tools/lean.mjs 40",
+    "pictures": "npm run build && node tools/pictures.mjs",
+    "loudness": "node tools/loudness.mjs"
   },
   "dependencies": {
     "@fontsource/gotu": "^5.3.1",

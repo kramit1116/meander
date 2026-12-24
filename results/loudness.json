@@ -1,0 +1,33 @@
+{
+ "what": "node tools/loudness.mjs",
+ "aim": "near -24 LUFS, peak under -6 dBFS",
+ "rows": [
+  {
+   "seed": 1,
+   "habit": "nothing",
+   "seconds": 68,
+   "notes": 38,
+   "villages": 38,
+   "lufs": -23.9,
+   "peakDbfs": -12
+  },
+  {
+   "seed": 3,
+   "habit": "left",
+   "seconds": 68,
+   "notes": 36,
+   "villages": 30,
+   "lufs": -24.1,
+   "peakDbfs": -12.8
+  },
+  {
+   "seed": 4,
+   "habit": "swing",
+   "seconds": 68,
+   "notes": 35,
+   "villages": 47,
+   "lufs": -24,
+   "peakDbfs": -12
+  }
+ ]
+}

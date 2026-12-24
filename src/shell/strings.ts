@@ -14,6 +14,8 @@ export const STRINGS = {
   goOn: { en: 'Go on', hi: 'आगे चलो' },
   atSea: { en: 'You have reached the sea.', hi: 'तुम सागर तक पहुँच गईं।' },
   another: { en: 'Another valley', hi: 'एक और घाटी' },
+  soundOn: { en: 'Sound on', hi: 'आवाज़ चालू' },
+  soundOff: { en: 'Sound off', hi: 'आवाज़ बंद' },
   language: { en: 'हिन्दी', hi: 'English' },
 } as const;
 

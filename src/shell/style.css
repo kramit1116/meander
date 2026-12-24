@@ -9,6 +9,8 @@ button { min-height: 48px; min-width: 48px; padding: 0.5rem 1.25rem; font: inher
 button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 #begin { background: var(--ink); color: var(--paper); margin-right: 0.5rem; }
 #say { position: fixed; left: 1rem; top: calc(0.75rem + env(safe-area-inset-top)); margin: 0; padding: 0.125rem 0.75rem; background: rgb(239 230 207 / 0.85); border-radius: 999px; pointer-events: none; }
+#say { max-width: calc(100vw - 13rem); border-radius: 1.25rem; }
 #say:empty { display: none; }
-#look { position: fixed; right: 1rem; top: calc(0.5rem + env(safe-area-inset-top)); }
+#quiet { position: fixed; right: 1rem; bottom: calc(0.75rem + env(safe-area-inset-bottom)); font-size: 0.9rem; }
+#look, #again { position: fixed; right: 1rem; top: calc(0.5rem + env(safe-area-inset-top)); }
 [hidden] { display: none !important; }
