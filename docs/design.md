@@ -93,7 +93,7 @@ People float lamps, and leave you the first handful of a harvest. That is all we
   - **Real forks.** The hills in the plain must be long spurs, 300 to 500 paces, five or six of them, so that left and right are two different countries, seen from far off as you come to them.
   - **A bank with a village holds.** People plant and pile stones; bends there move at a third of the pace. It keeps what was chosen, and it is true.
   - **Hands that lean without end** need 80 minutes. A lean must cost less way: aim for 35 to 50 minutes for every habit.
-- **How bends grow:** Howard and Knutson (1984), "Sufficient conditions for river meandering": each bank feels the bends upstream of it, fading with distance ([DOI](https://doi.org/10.1029/WR020i011p01659); cited from memory, check it). The distance is delicate. At 4.5 widths only bends as long as the plain would grow; at 2 widths they are right.
+- **How bends grow:** Howard and Knutson (1984), "Sufficient conditions for river meandering": each bank feels the bends upstream of it, fading with distance ([DOI](https://doi.org/10.1029/WR020i011p01659)). The distance is delicate. At 4.5 widths only bends some 450 paces long would grow; at 2 widths they are right.
   Smooth the push along the bank, or the line turns into a saw.
 - **Water finds lower land beside it.** Without that rule the river walked about on a shelf high over the valley.
 - **The front must feel the land as it was before the river**, or its own bed pulls it back and it runs in circles.
@@ -118,7 +118,7 @@ One rule for every picture: **by day the river is the lightest thing, by night t
 
 - **For colour-blind eyes** the dyes differ in lightness between neighbours, and on the map each also has its own fine hatching. A village drowned or dark is told by its shape (roofs gone), not by colour.
 - **Camera:** low and close to the front, a little behind, never in a hurry. It rises as you grow. **Reduced motion:** a high still view that moves by slow fades, and the year's light changes half as much.
-- **Type:** *Yatra One* is too loud for this. Use **Gotu** (OFL, Devanagari and Latin) for names on the map and the few words; check it on `@fontsource`, and use **Martel** only if Gotu fails. The names are lettered along the river's own line on the map.
+- **Type:** *Yatra One* is too loud for this. Use **Gotu** (OFL, Devanagari and Latin) for names on the map and the few words; both are on `@fontsource`, and **Martel** is the way out if Gotu fails. The names are lettered along the river's own line on the map.
 - Words on the screen while you play: none, except the first two hints and a new name, which stands beside its village for four seconds.
 
 **The map** is an SVG and a PNG, A4 and A3 across: dyed beds, hill strokes that run downhill, lakes, villages, names, reasons, the sandal, and the seed as a short line of words at the edge. Print it from the browser, or save it. It must look good in grey too: people print in grey.
