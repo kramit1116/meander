@@ -56,6 +56,18 @@ function theView() {
 }
 const view = theView();
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** After so long with nobody touching anything the river waits: they may be asleep. ?doze=10 to see it. */
+const DOZE = (Number(q.get('doze')) || 360) * 1000;
+let touched = performance.now(), asleep = false;
+function wake() {
+  touched = performance.now();
+  if (!asleep) return;
+  asleep = false;
+  view.drowsy = 0;
+  quietUntil = 0;
+  $('news').textContent = '';
+  hum();
+}
 
 const held = new Map<string, Zone>();
 let begun = false, spoken = false;
@@ -69,7 +81,7 @@ let tapping = pref.get('tap') === 'yes', taps = new Set<Zone>();
 
 let audio: AudioContext | null = null, sound: Sound | null = null, quiet = pref.get('quiet') === 'yes';
 /** The way home once the sea is reached: the tune of the whole river, and how far into it we are. */
-let ending: { score: Score; lamps: Map<Village, number>; time: number; from: number | null } | null = null;
+let ending: { score: Score; lamps: Map<Village, number>; time: number; from: number | null; whole: number; offered?: boolean } | null = null;
 
 /**
  * Nothing is heard from a hidden page, or while the map or the pause is in front of the river; the tune waits there,
@@ -77,7 +89,8 @@ let ending: { score: Score; lamps: Map<Village, number>; time: number; from: num
  */
 function hum() {
   if (!audio || !sound) return;
-  sound.out.gain.value = quiet ? 0 : LOUDNESS;
+  // Sleep comes to the sound slowly, and it is back at a touch.
+  sound.out.gain.setTargetAtTime(quiet || asleep ? 0 : LOUDNESS, audio.currentTime, asleep ? 6 : 0.1);
   const rest = document.hidden || reading || $<HTMLDialogElement>('pause').open;
   void (rest ? audio.suspend() : audio.resume()).catch(() => undefined);
 }
@@ -96,7 +109,7 @@ function makeSound() {
 
 function reachTheSea() {
   const tune = score(river.nodes, river.villages);
-  ending = { score: tune, lamps: new Map(tune.plucks.map((p) => [river.villages[p.village]!, p.at])), time: -5, from: null };
+  ending = { score: tune, lamps: new Map(tune.plucks.map((p) => [river.villages[p.village]!, p.at])), time: -5, from: null, whole: 0 };
   view.lookingBack = true;
   view.evening = 1;
   view.paint(river, ending.lamps);
@@ -106,8 +119,10 @@ function reachTheSea() {
     sound.play(tune, ending.from);
   }
   $('look').hidden = true;
-  $('again').hidden = false;
-  $('home').hidden = false;
+  // Nothing to touch until the last lamp is lit.
+  ending.whole = Math.max(0, ...ending.lamps.values()) + 3;
+  $('again').hidden = true;
+  $('home').hidden = true;
   words();
   say();
   keepIt();
@@ -159,7 +174,7 @@ function closeMap() {
   reading = false;
   hum();
   // The way home is there to be gone again.
-  if (ending) $('home').hidden = false;
+  if (ending?.offered) $('home').hidden = false;
   $('map').hidden = true;
   $('play').hidden = false;
   $('menu').focus();
@@ -207,6 +222,41 @@ function live(dt: number) {
   }
 }
 
+/** A first river is shown how only once the water is running: how to lean, and after the first lean, the rest. */
+let lesson = pref.get('taught') === 'yes' ? 2 : 0, from = 0;
+function teach(now: number) {
+  if (lesson === 2 || q.has('habit')) return;
+  if (lesson === 0) {
+    from ||= river.head.x;
+    if (river.hand.lean !== 0) {
+      lesson = 1;
+      pref.set('taught', 'yes');
+      if (!tapping) show(word('hintPace'), now + 7000);
+    } else if (river.head.x - from > 16 && now > quietUntil) show(word(tapping ? 'hintTap' : 'hintLean'), now + 1000);
+  } else if (now > quietUntil) lesson = 2;
+}
+
+/** Words at the lower edge of the valley, for a while. */
+function show(text: string, until: number) {
+  if ($('news').textContent !== text) $('news').textContent = text;
+  quietUntil = until;
+}
+
+/** A small answer from the land when your lean has settled which side of a hill you will take. */
+let settled = '';
+function answered() {
+  const c = river.chosen;
+  if (!c) return;
+  const key = `${c.x} ${c.side}`;
+  if (key === settled) return;
+  settled = key;
+  view.flock(c.x, c.y, c.side);
+  if (sound && audio) {
+    const note = noteAt(river.head.y);
+    for (let i = 0; i < 3; i++) sound.pluck(audio.currentTime + i * 0.16, note * [1, 1.25, 1.5][i]!, c.side * 0.6, 0.45);
+  }
+}
+
 /** For somebody who cannot see the valley: what you do, and why each new village is there, said once. */
 let told = 0, steered = '';
 function tell() {
@@ -220,7 +270,10 @@ function tell() {
   const newest = river.villages[river.villages.length - 1]!;
   if (newest.why.tick === told) return;
   told = newest.why.tick;
-  $('tell').textContent = word(`why_${newest.why.how}`).replace('{n}', String(newest.why.year));
+  const why = word(`why_${newest.why.how}`).replace('{n}', String(newest.why.year));
+  $('tell').textContent = why;
+  // The whole idea in one sentence: shown to everybody for the first three villages.
+  if (river.villages.length <= 3) show(why, performance.now() + 6000);
 }
 
 const yearOf = (c: Card) => Math.floor((c.ticks * STEP) / YEAR) + 1;
@@ -253,7 +306,9 @@ function words() {
   $('showOthers').hidden = others.length === 0;
   $('showOthers').setAttribute('aria-expanded', String(listing));
   // Whoever comes back needs no lesson, and the valley needs the room.
-  for (const id of ['youAre', 'hintLean', 'hintPace']) $(id).hidden = !!kept;
+  $('youAre').hidden = !!kept;
+  // How to play is shown in the valley, once the water runs.
+  for (const id of ['hintLean', 'hintPace']) $(id).hidden = true;
   $('sharedLand').textContent = word('sharedLand');
   $('sharedLand').hidden = asked === null || !!kept;
   $('pauseTitle').textContent = word('menu');
@@ -398,6 +453,8 @@ $('look').addEventListener('click', () => {
 });
 
 const canvas = $<HTMLCanvasElement>('valley');
+addEventListener('pointerdown', wake, true);
+addEventListener('keydown', wake, true);
 const press = (e: PointerEvent) => held.set(`p${e.pointerId}`, zoneAt(e.clientX, e.clientY, innerWidth, innerHeight));
 canvas.addEventListener('pointerdown', (e) => {
   if (tapping) {
@@ -517,8 +574,22 @@ function frame(now: number) {
     // The lamps and the tune keep the same time, by the sound's own clock where there is one.
     ending.time = audio && ending.from !== null && !q.has('fast') ? audio.currentTime - ending.from : ending.time + dt * (q.has('fast') ? fast : 1);
     view.lampTime = ending.time;
+    if (!ending.offered && ending.time > ending.whole) {
+      ending.offered = true;
+      $('again').hidden = false;
+      $('home').hidden = false;
+    }
   } else if (begun && !reading && !ending && !pause.open) {
-    owed += dt * fast;
+    if (!asleep && !q.has('habit') && held.size === 0 && taps.size === 0 && now - touched > DOZE) {
+      asleep = true;
+      view.drowsy = 1;
+      show(word('waiting'), Infinity);
+      $('tell').textContent = word('waiting');
+      hum();
+      keepIt();
+    }
+    if (held.size || taps.size) touched = now;
+    if (!asleep) owed += dt * fast;
     const hand = handOf(tapping ? taps : held.values());
     sinceKept += dt;
     if (sinceKept > 15) {
@@ -529,9 +600,13 @@ function frame(now: number) {
     view.repaint(river);
     // Kept the moment it is old enough, not at the next quarter minute.
     if (!keptNow && river.t >= YEAR) keepIt();
-    live(dt);
-    tell();
-    happenings(now);
+    if (!asleep) {
+      live(dt);
+      answered();
+      teach(now);
+      tell();
+      happenings(now);
+    }
     if (river.year > 0.2 || !spoken) say();
     spoken = true;
     // Let the river run on a moment into the salt water, then turn round.

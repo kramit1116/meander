@@ -74,6 +74,12 @@ export class River {
   private held = 0;
   private leant: { way: number; time: number } = { way: 0, time: 0 };
   private choice: { spur: object | null; held: number } = { spur: null, held: 0 };
+
+  /** The long hill whose side your lean has just settled, if there is one ahead. */
+  get chosen(): { x: number; y: number; side: -1 | 1 } | null {
+    const spur = this.choice.spur as { x: number; y: number } | null;
+    return spur && Math.abs(this.choice.held) > 3 ? { x: spur.x, y: spur.y, side: this.choice.held > 0 ? 1 : -1 } : null;
+  }
   private since = 0;
   private turn = 0;
   private lastYear = -1;

@@ -151,6 +151,38 @@ async function open(context, address) {
   expect(out.noDrawing.says.includes('cannot draw') && out.noDrawing.says.includes('घाटी') && out.noDrawing.buttons === 0, `without WebGL: ${JSON.stringify(out.noDrawing)}`);
   await context.close();
 }
+{
+  // A first river: how to play is said once the water runs; a river left alone waits, and a touch wakes it.
+  const context = await browser.newContext({ viewport: { width: 390, height: 780 } });
+  const page = await open(context, `${URL}?lang=en&seed=3&doze=25`);
+  const before = (await page.locator('#start').innerText()).replace(/\s+/g, ' ').trim();
+  await page.click('#begin');
+  await page.waitForFunction(() => document.querySelector('#news').textContent.startsWith('Hold the left'), null, { timeout: 40_000 }).catch(() => problems.push('the first hint never comes'));
+  await page.keyboard.down('ArrowLeft');
+  await page.waitForTimeout(600);
+  const second = await page.textContent('#news');
+  await page.keyboard.up('ArrowLeft');
+  await page.waitForFunction(() => document.querySelector('#news').textContent.includes('waiting'), null, { timeout: 60_000 }).catch(() => problems.push('a river left alone does not wait'));
+  const asleep = await ticks(page);
+  await page.waitForTimeout(1500);
+  const still = await ticks(page);
+  await page.mouse.click(200, 400);
+  await page.waitForTimeout(1500);
+  out.firstVisit = { panel: before, secondHint: second, waited: still === asleep, woke: (await ticks(page)) > still };
+  expect(!before.includes('Hold') && second.startsWith('Hold the top') && out.firstVisit.waited && out.firstVisit.woke, `first visit: ${JSON.stringify(out.firstVisit)}`);
+  await context.close();
+}
+{
+  // At the sea nothing asks to be touched until the last lamp is lit.
+  const context = await browser.newContext();
+  const page = await open(context, `${URL}?lang=en&seed=7&habit=swing`);
+  await page.waitForTimeout(1500);
+  const early = await page.locator('#again:visible, #home:visible').count();
+  await page.waitForSelector('#again', { state: 'visible', timeout: 150_000 }).catch(() => problems.push('the buttons never come at the sea'));
+  out.atSea = { buttonsAtOnce: early };
+  expect(early === 0, 'buttons stand over the tune');
+  await context.close();
+}
 await browser.close();
 await new Promise((ok) => server.httpServer.close(ok));
 mkdirSync('results', { recursive: true });

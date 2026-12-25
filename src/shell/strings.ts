@@ -52,6 +52,7 @@ export const STRINGS = {
   share: { en: 'Copy a link to this land', hi: 'इस धरती की कड़ी कॉपी करें' },
   shared: { en: 'Copied. This is the land; theirs will be another river.', hi: 'कॉपी हो गई। धरती यही होगी, नदी उनकी अपनी।' },
   sharedLand: { en: 'This is the land. Yours will be another river.', hi: 'धरती यही है। नदी तुम्हारी अपनी होगी।' },
+  waiting: { en: 'Your river is waiting. Touch to go on.', hi: 'नदी तुम्हारा इंतज़ार कर रही है। आगे बढ़ने के लिए छुओ।' },
   otherRivers: { en: 'Your other rivers', hi: 'तुम्हारी और नदियाँ' },
   riverAt: { en: 'Your river, in year {n}', hi: 'तुम्हारी नदी, साल {n} में' },
   riverAtSea: { en: 'Your river, at the sea', hi: 'तुम्हारी नदी, सागर तक पहुँची' },

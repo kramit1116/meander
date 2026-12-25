@@ -3,17 +3,17 @@
  "friendsLink": {
   "mine": {
    "year": "year 5",
-   "ticks": 2999
+   "ticks": 2940
   },
   "afterTheLink": {
-   "year": "year 6",
-   "ticks": 3002
+   "year": "year 5",
+   "ticks": 2943
   }
  },
  "manyStarts": {
-  "offered": "Go on with your riveryear 6 · slow goat night",
+  "offered": "Go on with your riveryear 5 · slow goat night",
   "afterAnother": [
-   "Your river, in year 6slow goat night"
+   "Your river, in year 5slow goat night"
   ]
  },
  "slowStore": {
@@ -38,6 +38,15 @@
  "noDrawing": {
   "says": "Meander यह फ़ोन घाटी नहीं बना पाता। किसी दूसरे फ़ोन या ब्राउज़र में खोलकर देखें। This device cannot draw the valley. Another phone or browser may.",
   "buttons": 0
+ },
+ "firstVisit": {
+  "panel": "Meander You are the river. This is the land. Yours will be another river.",
+  "secondHint": "Hold the top to rush, the bottom to rest.",
+  "waited": true,
+  "woke": true
+ },
+ "atSea": {
+  "buttonsAtOnce": 0
  },
  "problems": []
 }

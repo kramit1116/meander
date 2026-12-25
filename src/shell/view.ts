@@ -53,6 +53,9 @@ export class View {
   private readonly fish: T.Points;
   private readonly birds: T.InstancedMesh;
   private readonly boats: T.InstancedMesh;
+  /** The birds that go the way you have just chosen. */
+  private readonly answering: T.InstancedMesh;
+  private answer: { x: number; y: number; side: number; age: number } | null = null;
   private readonly cattle: T.InstancedMesh;
   private readonly kites: T.InstancedMesh;
   private clock = 0;
@@ -66,6 +69,9 @@ export class View {
   homeward = -1;
   /** How much of the evening has come, 0 to 1. */
   evening = 0;
+  /** Nobody has touched anything for a long while: the light goes down, 0 to 1. */
+  drowsy = 0;
+  private drowsed = 0;
   /** Seconds into the tune of the whole river: a lamp is lit when its moment has come. */
   lampTime = -1;
   private readonly eye = new T.Vector3();
@@ -148,6 +154,10 @@ export class View {
     const wing = new T.BufferGeometry();
     wing.setAttribute('position', new T.Float32BufferAttribute([0, 0, 0, -3, 1.4, -5, -1.6, 0, 0, 0, 0, 0, -1.6, 0, 0, -3, 1.4, 5], 3));
     this.birds = new T.InstancedMesh(wing, new T.MeshBasicMaterial({ side: T.DoubleSide }), 60);
+    this.answering = new T.InstancedMesh(wing.clone().scale(1.1, 1.1, 1.1), new T.MeshBasicMaterial({ color: '#f7fbf6', side: T.DoubleSide }), 14);
+    this.answering.frustumCulled = false;
+    this.answering.count = 0;
+    this.scene.add(this.answering);
     this.boats = new T.InstancedMesh(new T.ConeGeometry(1.6, 9, 4).rotateZ(-Math.PI / 2).scale(1, 0.55, 1), new T.MeshLambertMaterial({ color: '#5a3b2a' }), 24);
     this.fish.frustumCulled = this.birds.frustumCulled = this.boats.frustumCulled = false;
     this.cattle = new T.InstancedMesh(new T.BoxGeometry(3.4, 2, 1.8), new T.MeshLambertMaterial({ color: '#d8cdb8' }), 60);
@@ -425,22 +435,37 @@ export class View {
     // Across the water: wet bank, shallow edge, the body of it, the other edge and bank. The outer side of a bend is
     // the deep side and darker; a bank fades into the ground.
     const ACROSS = [-1.55, -1, -0.45, 0.2, 1, 1.55];
-    const strip = (n: readonly { x: number; y: number; w: number }[], lift: (i: number) => number, tint: RGB, tip = 0) => {
-      const s = P.length / 3, across = ACROSS.length;
+    // The river's points are far apart for so narrow a thing: two more between each pair, on a smooth curve, so that
+    // a bend is round and the ground does not come through between them.
+    const smoothed = (n: readonly { x: number; y: number; w: number }[], lift: (i: number) => number) => {
+      const out: { x: number; y: number; w: number; z: number }[] = [], at = (i: number) => n[T.MathUtils.clamp(i, 0, n.length - 1)]!;
+      const spline = (a: number, b: number, c: number, d: number, t: number) => b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+      for (let i = 0; i < n.length - 1; i++) {
+        const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+        for (let k = 0; k < 3; k++) {
+          const t = k / 3;
+          out.push({ x: spline(a.x, b.x, c.x, d.x, t), y: spline(a.y, b.y, c.y, d.y, t), w: b.w + (c.w - b.w) * t, z: lift(i) + (lift(i + 1) - lift(i)) * t });
+        }
+      }
+      if (n.length) out.push({ x: at(n.length - 1).x, y: at(n.length - 1).y, w: at(n.length - 1).w, z: lift(n.length - 1) });
+      return out;
+    };
+    const strip = (points: readonly { x: number; y: number; w: number }[], lift: (i: number) => number, tint: RGB, tip = 0) => {
+      const n = smoothed(points, lift), s = P.length / 3, across = ACROSS.length;
       n.forEach((o, i) => {
         const a = n[Math.max(0, i - 1)]!, b = n[Math.min(n.length - 1, i + 1)]!, m = Math.hypot(b.x - a.x, b.y - a.y) || 1;
         const tx = (b.x - a.x) / m, ty = (b.y - a.y) / m;
         // Which way it is turning here, -1 to 1.
-        const c = n[Math.max(0, i - 3)]!, d = n[Math.min(n.length - 1, i + 3)]!;
+        const c = n[Math.max(0, i - 9)]!, d = n[Math.min(n.length - 1, i + 9)]!;
         const turn = T.MathUtils.clamp(Math.atan2((o.x - c.x) * (d.y - o.y) - (o.y - c.y) * (d.x - o.x), (o.x - c.x) * (d.x - o.x) + (o.y - c.y) * (d.y - o.y)) * 1.8, -1, 1);
         // The front is a tongue of water, not a cut end; the spring comes up small out of the stones.
-        const tongue = tip ? Math.sqrt(Math.min(1, (n.length - 1 - i + 0.25) / tip)) : 1;
-        const source = tip ? Math.min(1, 0.4 + i / 5) : 1;
-        const h = Math.max(o.w * 0.5, 2.8) * tongue * source, z = lift(i);
+        const tongue = tip ? Math.sqrt(Math.min(1, (n.length - 1 - i + 0.75) / (tip * 3))) : 1;
+        const source = tip ? Math.min(1, 0.4 + i / 15) : 1;
+        const h = Math.max(o.w * 0.5, 2.8) * tongue * source, z = o.z;
         for (const off of ACROSS) {
           const x = o.x + ty * h * off, y = o.y - tx * h * off, bank = Math.abs(off) > 1;
           // Never under the ground it lies on, which is drawn on a coarser grid than a young river.
-          const at = bank ? sample(r.g, x, y) + 0.45 : Math.max(z, sample(r.g, x, y) + 0.6);
+          const at = bank ? sample(r.g, x, y) + (o.w < 9 ? 1.2 : 0.45) : Math.max(z, sample(r.g, x, y) + (o.w < 9 ? 1.5 : 0.6));
           P.push(x, at, y);
           const outer = T.MathUtils.clamp(off * turn, 0, 1), edge = Math.abs(off) === 1;
           const shade: RGB = bank ? [0.3, 0.36, 0.36] : edge ? mix([0.66, 0.82, 0.84], [0.4, 0.6, 0.68], outer) : mix([1, 1, 1], [0.6, 0.78, 0.84], outer);
@@ -493,6 +518,35 @@ export class View {
     geo.setAttribute('when', new T.Float32BufferAttribute(when, 1));
     this.lamps.geometry.dispose();
     this.lamps.geometry = geo;
+  }
+
+  /** A flock lifts before you and goes off to the side of the hill you chose. */
+  flock(x: number, y: number, side: number) {
+    this.answer = { x, y, side, age: 0 };
+  }
+
+  private fly(r: River, dt: number) {
+    const a = this.answer, m = new T.Matrix4(), q = new T.Quaternion(), one = new T.Vector3(1, 1, 1);
+    if (!a) return;
+    a.age += dt;
+    if (a.age > 7) {
+      this.answer = null;
+      this.answering.count = 0;
+      return;
+    }
+    const h = r.head;
+    for (let i = 0; i < 14; i++) {
+      // No two in a line.
+      const own = (Math.sin(i * 12.9) * 43758) % 1, other = (Math.sin(i * 78.2) * 24634) % 1;
+      const x = h.x + 34 + a.age * (20 + own * 9) + other * 26;
+      const y = h.y + a.side * (a.age * a.age * 3 + other * 12) + own * 24 + Math.sin(a.age * 2 + i) * 3;
+      q.setFromAxisAngle(new T.Vector3(0, 1, 0), -a.side * Math.min(0.9, a.age * 0.25));
+      // The wings beat.
+      m.compose(new T.Vector3(x, sample(r.g, x, y) + 14 + a.age * 5 + Math.abs(own) * 14, y), q, one.set(1, 0.4 + Math.abs(Math.sin(a.age * 7 + i)), 1));
+      this.answering.setMatrixAt(i, m);
+    }
+    this.answering.count = 14;
+    this.answering.instanceMatrix.needsUpdate = true;
   }
 
   /** Fish glitter, birds wheel, boats go down with the water. */
@@ -624,7 +678,8 @@ export class View {
     const now = light(r.year), soft = still ? 0.5 : 1;
     this.season = { bright: 1 - (1 - now.bright) * soft, warm: now.warm * soft, rain: now.rain * (1 - this.dusk), lamps: now.lamps };
     const gone = this.dusk, dim = (1 - this.season.bright) * (1 - gone), warm = this.season.warm * (1 - gone);
-    const night = Math.max(gone, dim * 0.75);
+    this.drowsed += (this.drowsy - this.drowsed) * Math.min(1, dt * (this.drowsy ? 0.15 : 1.5));
+    const night = Math.max(gone, dim * 0.75, this.drowsed * 0.9);
     this.sky.copy(SKY[0]).lerp(new T.Color('#e6b98a'), warm * 0.45).lerp(SKY[1], night);
     (this.scene.fog as T.Fog).color.copy(this.sky);
     this.waterSkin.color.copy(WATER[0]).lerp(new T.Color('#f2d9b8'), warm * 0.7).lerp(WATER[1], night);
@@ -643,6 +698,7 @@ export class View {
     // Rain falls round wherever you are looking.
     this.clock += dt;
     this.creatures(r, still);
+    if (!still) this.fly(r, dt);
     this.ride(r, still);
     (this.rain.material as T.LineBasicMaterial).opacity = still ? 0 : 0.4 * this.season.rain;
     this.rain.position.set(h.x, h.b - ((this.clock * 160) % 40), h.y);
