@@ -63,6 +63,8 @@ let begun = false, spoken = false;
 let kept: Card | undefined, others: Card[] = [];
 /** Saved at least once since this page began playing it. */
 let keptNow = false;
+/** The other rivers stay behind one button until asked for. */
+let listing = false;
 let tapping = pref.get('tap') === 'yes', taps = new Set<Zone>();
 
 let audio: AudioContext | null = null, sound: Sound | null = null, quiet = pref.get('quiet') === 'yes';
@@ -233,7 +235,7 @@ function words() {
   $('begin').textContent = word(kept ? 'another' : 'begin');
   $('begin').classList.toggle('second', !!kept);
   const when = document.createElement('small');
-  when.textContent = kept ? `${word('year')} ${yearOf(kept)}` : '';
+  when.textContent = kept ? `${word('year')} ${yearOf(kept)} · ${seedWords(kept.seed, lang)}` : '';
   $('keepGoing').replaceChildren(word('keepGoing'), when);
   $('keepGoing').hidden = !kept;
   // Every other river kept here, one touch away, also with a friend's link open.
@@ -246,7 +248,12 @@ function words() {
     b.addEventListener('click', () => void goOnWith(c));
     return b;
   }));
-  $('others').hidden = others.length === 0;
+  $('others').hidden = others.length === 0 || !listing;
+  $('showOthers').textContent = word('otherRivers');
+  $('showOthers').hidden = others.length === 0;
+  $('showOthers').setAttribute('aria-expanded', String(listing));
+  // Whoever comes back needs no lesson, and the valley needs the room.
+  for (const id of ['youAre', 'hintLean', 'hintPace']) $(id).hidden = !!kept;
   $('sharedLand').textContent = word('sharedLand');
   $('sharedLand').hidden = asked === null || !!kept;
   $('pauseTitle').textContent = word('menu');
@@ -306,6 +313,10 @@ async function goOnWith(card: Card) {
   if (river.atSea && river.t > river.seaTime + 6) reachTheSea();
 }
 $('keepGoing').addEventListener('click', () => kept && void goOnWith(kept));
+$('showOthers').addEventListener('click', () => {
+  listing = !listing;
+  words();
+});
 
 const pause = $<HTMLDialogElement>('pause');
 function openPause() {
@@ -461,7 +472,8 @@ if (habit) {
     if (begun) return;
     // Under a link, the river of that land if there is one; otherwise the one last played.
     kept = asked === null ? all[0] : all.find((c) => c.seed === asked);
-    others = all.filter((c) => c !== kept);
+    // The oldest river first: it is the one most looked for.
+    others = all.filter((c) => c !== kept).sort((a, b) => b.ticks - a.ticks);
     words();
     answer();
   });

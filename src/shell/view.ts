@@ -13,11 +13,17 @@ const DYES = ['#cf9b45', '#b8694f', '#5f7f93', '#7f9a55', '#e0c48c', '#8f5a4a', 
 const SNOW = hex('#eef0ea'), ROCK = hex('#868d87'), DRY = hex('#bba97c'), GREEN = hex('#7c9460'), SILT = hex('#d9bd90'), FIELDS = [hex('#d4b54a'), hex('#8fa84f')];
 /** By day the river is the lightest thing in the picture; at evening it keeps the last of the sky. */
 const SKY = [new T.Color('#c9d0c4'), new T.Color('#2b3f4e')] as const, WATER = [new T.Color('#e4f6f4'), new T.Color('#c9a98e')] as const;
-const TREES = 9000, HUTS = 1600, STRIP = 48, GLINTS = 260, BOULDERS = 260;
+const TREES = 9000, HUTS = 1600, STRIP = 48, GLINTS = 260, BOULDERS = 260, PEBBLES = 420;
 
 /** Dark rock standing out of the snow, so that high ground is not one white sheet. */
 const crags = (n: (x: number, y: number) => number, x: number, y: number, z: number) =>
   T.MathUtils.smoothstep(n(x / 34, y / 22) * 0.65 + n(x / 11, y / 9) * 0.35, 0.52, 0.68) * 0.85 * T.MathUtils.smoothstep(z, 240, 320);
+
+/** Stones and last year's grass showing through thin snow, in small patches. */
+const stones = (n: (x: number, y: number) => number, x: number, y: number, z: number, c: RGB): RGB => {
+  const thin = T.MathUtils.smoothstep(z, 240, 330) * T.MathUtils.smoothstep(n(x / 13, y / 9) * 0.7 + n(x / 4, y / 4) * 0.3, 0.56, 0.7);
+  return mix(c, ROCK, thin * 0.55);
+};
 
 export class View {
   private readonly grain = noise(3);
@@ -34,7 +40,7 @@ export class View {
   private readonly sun = new T.DirectionalLight('#fff4de', 1.9);
   private readonly hemi = new T.HemisphereLight('#dfe8ea', '#8a7f66', 1.5);
   private readonly sky = SKY[0].clone();
-  private readonly waterSkin = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4 });
+  private readonly waterSkin = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
   private readonly seaSkin = new T.MeshBasicMaterial({ color: WATER[0] });
   private readonly lampSkin: T.ShaderMaterial;
   private readonly lamps: T.Points;
@@ -53,7 +59,9 @@ export class View {
   private readonly glints: T.LineSegments;
   private readonly beyond = new T.Mesh(new T.BufferGeometry(), new T.MeshLambertMaterial({ vertexColors: true }));
   private beyondOf = -1;
-  private readonly boulders = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), new T.MeshLambertMaterial({ color: '#6f7571', flatShading: true }), BOULDERS);
+  private readonly boulders = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), new T.MeshLambertMaterial({ color: '#6f7571', flatShading: true }), BOULDERS + PEBBLES);
+  /** Melt water coming down to where you begin. */
+  private rills?: T.Mesh;
   /** 0 to 1 along the way back up to the snow, or -1. */
   homeward = -1;
   /** How much of the evening has come, 0 to 1. */
@@ -151,7 +159,7 @@ export class View {
     // Short strokes that ride the water, so that it is seen to move.
     const strokes = new T.BufferGeometry();
     strokes.setAttribute('position', new T.BufferAttribute(new Float32Array(GLINTS * 6), 3));
-    this.glints = new T.LineSegments(strokes, new T.LineBasicMaterial({ color: '#5d97a3', transparent: true, opacity: 0.7, depthWrite: false }));
+    this.glints = new T.LineSegments(strokes, new T.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85, depthWrite: false }));
     this.glints.frustumCulled = false;
     this.scene.add(this.glints);
     this.boulders.frustumCulled = false;
@@ -207,11 +215,12 @@ export class View {
   private paintBeyond(r: River) {
     if (this.beyondOf === r.seed) return;
     this.beyondOf = r.seed;
-    const P: number[] = [], K: number[] = [], I: number[] = [], rows = 60, n = noise(r.seed + 7), dabs = rng(r.seed + 9);
+    const P: number[] = [], K: number[] = [], I: number[] = [], rows = 90, n = noise(r.seed + 7), dabs = rng(r.seed + 9);
     const ground = beyond(r.land);
     for (let i = 0; i <= rows; i++) {
-      const back = i * 16;
-      for (let j = 0; j < NY; j += 2) {
+      // Fine close to the spring, where the eye is, and coarse far off.
+      const back = i < 50 ? i * 6 : 300 + (i - 50) * 17;
+      for (let j = 0; j < NY; j++) {
         const y = j * C - W / 2;
         // Peaks and gullies, growing as you go back from where the last of the known ground ends.
         const z = ground(back, j);
@@ -220,11 +229,12 @@ export class View {
         c = mix(c, ROCK, T.MathUtils.clamp((z - 190) / 90, 0, 1));
         c = mix(c, SNOW, T.MathUtils.clamp((z - 330) / 80, 0, 0.95));
         c = mix(c, ROCK, crags(n, -back, y, z));
+        c = stones(n, -back, y, z, c);
         const dab = 0.93 + 0.14 * dabs();
         K.push(c[0] * dab, c[1] * dab, c[2] * dab);
       }
     }
-    const wide = Math.ceil(NY / 2);
+    const wide = NY;
     for (let i = 0; i < rows; i++) {
       for (let j = 0; j < wide - 1; j++) {
         const a = i * wide + j;
@@ -245,6 +255,56 @@ export class View {
       const z = x < 0 ? ground(-x, T.MathUtils.clamp(Math.round((y + aside + W / 2) / C), 0, NY - 1)) : sample(r.land.height, x, y + aside);
       m.compose(new T.Vector3(x, z, y + aside), q, new T.Vector3(s, s * 0.7, s));
       this.boulders.setMatrixAt(i, m);
+    }
+    // Threads of melt water come down out of the snow and meet where you begin.
+    const up = (back: number, y: number) => {
+      const at = T.MathUtils.clamp((y + W / 2) / C, 0, NY - 1.001), j = Math.floor(at);
+      return ground(back, j) * (1 - (at - j)) + ground(back, j + 1) * (at - j);
+    };
+    const RP: number[] = [], RK: number[] = [], RI: number[] = [], paths: [number, number][][] = [];
+    for (let k = 0; k < 5; k++) {
+      const from = 60 + dabs() * 180, off = (k - 2) * 34 + (dabs() - 0.5) * 30, sway = 5 + dabs() * 8, phase = dabs() * 6.28, path: [number, number][] = [];
+      for (let i = 0; i <= 40; i++) {
+        const t = i / 40, back = from * (1 - t), y = spring.y + off * (1 - t) ** 1.5 + (Math.sin(t * 11 + phase) * sway + Math.sin(t * 29 + phase * 2) * sway * 0.3) * (1 - t);
+        path.push([back, y]);
+      }
+      paths.push(path);
+      const first = RP.length / 3;
+      path.forEach(([back, y], i) => {
+        // Never the same width for long, as water finds its way between stones.
+        const t = i / 40, half = (0.12 + 0.75 * t * t) * (1 + 0.45 * Math.sin(i * 1.7 + phase));
+        for (const side of [-2, 0, 2]) {
+          RP.push(-back, up(back, y + side * half) + 0.5, y + side * half);
+          // Thin and faint where it starts.
+          if (side) RK.push(0.3, 0.42, 0.45, 0);
+          else RK.push(0.76, 0.9, 0.95, Math.min(0.85, t * 1.6));
+        }
+        if (i) {
+          const v = first + i * 3;
+          for (const j of [0, 1]) RI.push(v - 3 + j, v - 2 + j, v + j, v - 2 + j, v + j + 1, v + j);
+        }
+      });
+    }
+    if (this.rills) {
+      this.scene.remove(this.rills);
+      this.rills.geometry.dispose();
+    }
+    const rg = new T.BufferGeometry();
+    rg.setAttribute('position', new T.Float32BufferAttribute(RP, 3));
+    rg.setAttribute('color', new T.Float32BufferAttribute(RK, 4));
+    rg.setIndex(RI);
+    this.rills = new T.Mesh(rg, this.waterSkin);
+    this.rills.frustumCulled = false;
+    this.scene.add(this.rills);
+    // Small wet stones along them, so that it is seen how small all this is.
+    for (let i = 0; i < PEBBLES; i++) {
+      const [back, y] = paths[i % 5]![Math.floor(dabs() * 41)]!, aside = (dabs() < 0.5 ? -1 : 1) * (1.6 + dabs() ** 2 * 26), s = 0.25 + dabs() ** 4 * 1.6;
+      q.setFromEuler(new T.Euler(dabs() * 3, dabs() * 3, dabs() * 3));
+      // Some lie a little way down the far side too, but none in your bed.
+      const x = back < 1 ? dabs() * 60 : -back;
+      const py = x > 0 ? spring.y + (aside < 0 ? -10 : 10) + aside * 2 : y + aside;
+      m.compose(new T.Vector3(x, (x > 0 ? sample(r.land.height, x, py) : up(back, py)) + s * 0.25, py), q, new T.Vector3(s, s * 0.6, s));
+      this.boulders.setMatrixAt(BOULDERS + i, m);
     }
     this.boulders.instanceMatrix.needsUpdate = true;
     this.beyond.geometry.dispose();
@@ -269,6 +329,7 @@ export class View {
         c = mix(c, ROCK, T.MathUtils.clamp((z - 190) / 90, 0, 1));
         c = mix(c, SNOW, T.MathUtils.clamp((z - 330) / 50, 0, 0.95));
         if (z > 240) c = mix(c, ROCK, crags(this.grain, x, j * C - W / 2, z));
+        if (z > 240) c = stones(this.grain, x, j * C - W / 2, z, c);
         const born = r.course[k]!;
         if (born >= 0) c = mix(SILT, mix(DYES[Math.floor(born / 420) % 7]!, c, 0.22), T.MathUtils.clamp((r.t - born) / 60, 0, 1));
         else if (base[k]! - z > 1.5 && z > 60) c = mix(c, ROCK, 0.5);
@@ -361,16 +422,33 @@ export class View {
 
   private paintWater(r: River) {
     const P: number[] = [], I: number[] = [], K: number[] = [];
+    // Across the water: wet bank, shallow edge, the body of it, the other edge and bank. The outer side of a bend is
+    // the deep side and darker; a bank fades into the ground.
+    const ACROSS = [-1.55, -1, -0.45, 0.2, 1, 1.55];
     const strip = (n: readonly { x: number; y: number; w: number }[], lift: (i: number) => number, tint: RGB, tip = 0) => {
-      const s = P.length / 3;
+      const s = P.length / 3, across = ACROSS.length;
       n.forEach((o, i) => {
-        const a = n[Math.max(0, i - 1)]!, b = n[Math.min(n.length - 1, i + 1)]!, m = Math.hypot(b.x - a.x, b.y - a.y) || 1, // The front is a tongue of water, not a cut end.
-        h = Math.max(o.w * 0.5, 3.2) * (tip ? Math.sqrt(Math.min(1, (n.length - 1 - i + 0.25) / tip)) : 1), z = lift(i);
-        P.push(o.x + ((b.y - a.y) / m) * h, z, o.y - ((b.x - a.x) / m) * h, o.x - ((b.y - a.y) / m) * h, z, o.y + ((b.x - a.x) / m) * h);
-        K.push(...tint, ...tint);
+        const a = n[Math.max(0, i - 1)]!, b = n[Math.min(n.length - 1, i + 1)]!, m = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        const tx = (b.x - a.x) / m, ty = (b.y - a.y) / m;
+        // Which way it is turning here, -1 to 1.
+        const c = n[Math.max(0, i - 3)]!, d = n[Math.min(n.length - 1, i + 3)]!;
+        const turn = T.MathUtils.clamp(Math.atan2((o.x - c.x) * (d.y - o.y) - (o.y - c.y) * (d.x - o.x), (o.x - c.x) * (d.x - o.x) + (o.y - c.y) * (d.y - o.y)) * 1.8, -1, 1);
+        // The front is a tongue of water, not a cut end; the spring comes up small out of the stones.
+        const tongue = tip ? Math.sqrt(Math.min(1, (n.length - 1 - i + 0.25) / tip)) : 1;
+        const source = tip ? Math.min(1, 0.4 + i / 5) : 1;
+        const h = Math.max(o.w * 0.5, 2.8) * tongue * source, z = lift(i);
+        for (const off of ACROSS) {
+          const x = o.x + ty * h * off, y = o.y - tx * h * off, bank = Math.abs(off) > 1;
+          // Never under the ground it lies on, which is drawn on a coarser grid than a young river.
+          const at = bank ? sample(r.g, x, y) + 0.45 : Math.max(z, sample(r.g, x, y) + 0.6);
+          P.push(x, at, y);
+          const outer = T.MathUtils.clamp(off * turn, 0, 1), edge = Math.abs(off) === 1;
+          const shade: RGB = bank ? [0.3, 0.36, 0.36] : edge ? mix([0.66, 0.82, 0.84], [0.4, 0.6, 0.68], outer) : mix([1, 1, 1], [0.6, 0.78, 0.84], outer);
+          K.push(tint[0] * shade[0], tint[1] * shade[1], tint[2] * shade[2], bank ? 0 : 1);
+        }
         if (i) {
-          const k = s + i * 2;
-          I.push(k - 2, k - 1, k, k - 1, k + 1, k);
+          const k = s + i * across;
+          for (let j = 0; j < across - 1; j++) I.push(k - across + j, k - across + j + 1, k + j, k - across + j + 1, k + j + 1, k + j);
         }
       });
     };
@@ -387,7 +465,7 @@ export class View {
     for (const lake of r.lakes) if (lake.V > lake.V0 * 0.1) strip(lake.pts, (i) => lake.pts[i]!.z + 0.2, [0.74, 0.8, 0.8]);
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
-    g.setAttribute('color', new T.Float32BufferAttribute(K, 3));
+    g.setAttribute('color', new T.Float32BufferAttribute(K, 4));
     g.setIndex(I);
     this.water.geometry.dispose();
     this.water.geometry = g;
@@ -497,7 +575,7 @@ export class View {
       const s = from + ((k * 7.31 + t * (1.6 + (k % 5) * 0.12)) % span), i = Math.floor(s), f = s - i, a = N[i]!, b = N[i + 1]!;
       const tx = b.x - a.x, ty = b.y - a.y, m = Math.hypot(tx, ty) || 1, near = Math.max(0, 1 - (N.length - i) / 30);
       const off = a.w * (Math.sin(k * 12.9) * 0.34 + r.hand.lean * 0.28 * near);
-      const x = a.x + tx * f - (ty / m) * off, y = a.y + ty * f + (tx / m) * off, z = a.b + r.depth(a) + 0.8, long = 2.5 + (k % 3) + (r.hand.pace > 0 ? 3 : 0);
+      const x = a.x + tx * f - (ty / m) * off, y = a.y + ty * f + (tx / m) * off, z = a.b + r.depth(a) + 0.8, long = Math.min(2.5 + (k % 3) + (r.hand.pace > 0 ? 3 : 0), 0.8 + a.w * 0.3);
       p.set([x, z, y, x + (tx / m) * long, z, y + (ty / m) * long], k * 6);
     }
     at.needsUpdate = true;

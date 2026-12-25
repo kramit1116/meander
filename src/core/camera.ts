@@ -11,7 +11,8 @@ export interface Look { eye: Vec; aim: Vec }
 /** Behind the spring the mountains go on up into the snow. */
 export function beyond(land: Land) {
   const n = noise(land.seed + 7);
-  return (back: number, j: number) => land.height[j]! + back * 0.22 + Math.min(1, back / 50) * ((n(back / 120, (j * C - W / 2) / 90) - 0.5) * 190 + (n(back / 37, (j * C - W / 2) / 31) - 0.5) * 60);
+  // Near the spring the slope is left smooth, so that no hump of snow stands between the eye and the trickle.
+  return (back: number, j: number) => land.height[j]! + back * 0.22 + smooth(70, 330, back) * ((n(back / 120, (j * C - W / 2) / 90) - 0.5) * 190 + (n(back / 37, (j * C - W / 2) / 31) - 0.5) * 60);
 }
 
 /** The height of whatever stands there, the known ground or the mountains behind it. */

@@ -34,7 +34,7 @@ async function open(context, address) {
   await page.close();
   // A friend's link, begun.
   page = await open(context, `${URL}?lang=en#slow-goat-noon`);
-  await page.waitForSelector('#others button');
+  await page.click('#showOthers');
   expect(/Your river, in year [5-9]/.test(await page.textContent('#others')), 'under a friend\'s link my river is not offered');
   await page.click('#begin');
   await page.waitForTimeout(1500);
@@ -65,7 +65,7 @@ async function open(context, address) {
   await page.waitForFunction(() => /year [4-9]/.test(document.querySelector('#say').textContent), null, { timeout: 90_000 });
   await page.close();
   page = await open(context, `${URL}?lang=en`);
-  await page.waitForSelector('#others button');
+  await page.click('#showOthers');
   const listed = await page.locator('#others button').allTextContents();
   out.manyStarts = { offered, afterAnother: listed };
   expect(/year ?[5-9]/.test(offered), `after six short starts: ${offered}`);

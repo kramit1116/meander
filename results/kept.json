@@ -3,23 +3,23 @@
  "friendsLink": {
   "mine": {
    "year": "year 5",
-   "ticks": 2940
+   "ticks": 2999
   },
   "afterTheLink": {
-   "year": "year 5",
-   "ticks": 2943
+   "year": "year 6",
+   "ticks": 3002
   }
  },
  "manyStarts": {
-  "offered": "Go on with your riveryear 5",
+  "offered": "Go on with your riveryear 6 · slow goat night",
   "afterAnother": [
-   "Your river, in year 5slow goat night"
+   "Your river, in year 6slow goat night"
   ]
  },
  "slowStore": {
   "buttonsBeforeItAnswers": 0,
   "after": [
-   "Go on with your riveryear 3",
+   "Go on with your riveryear 3 · slow goat night",
    "Another valley",
    "हिन्दी"
   ]
