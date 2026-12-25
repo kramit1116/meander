@@ -45,7 +45,7 @@ describe('along the way', () => {
   it('always brings something new within three minutes, and a walker who is never ahead of the water', () => {
     for (const habit of ['nothing', 'left', 'swing', 'rest', 'rush']) {
       const r = play(4, habit);
-      const news = [0, ...r.events.filter((e) => e.kind !== 'lost').map((e) => e.t), r.seaTime].sort((a, b) => a - b);
+      const news = [0, ...r.events.filter((e) => e.kind !== 'lost' && e.kind !== 'named').map((e) => e.t), r.seaTime].sort((a, b) => a - b);
       for (let i = 1; i < news.length; i++) if (news[i]! <= r.seaTime) expect(news[i]! - news[i - 1]!).toBeLessThanOrEqual(181);
       expect(r.events.some((e) => e.kind === 'walker')).toBe(true);
       expect(r.walkerAt()!.x).toBeLessThan(r.head.x + 40);

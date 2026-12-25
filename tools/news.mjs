@@ -9,13 +9,13 @@ for (let k = 0; k < 10; k++) {
   const seed = k + 1, habit = habits[k % habits.length], r = play(seed, habit), seen = new Set(), news = [];
   for (const e of r.events) {
     if (e.t > r.seaTime) break;
-    if (e.kind === 'lost' || seen.has(e.kind)) continue;
+    if (e.kind === 'lost' || e.kind === 'named' || seen.has(e.kind)) continue;
     seen.add(e.kind);
     news.push({ kind: e.kind, minute: +(e.t / 60).toFixed(1) });
   }
   // With villages, floods and bridges counted each time they come: the longest stretch with nothing.
   let longest = 0, from = 0, last = 0;
-  for (const t of [...r.events.filter((e) => e.kind !== 'lost' && e.t <= r.seaTime).map((e) => e.t), r.seaTime]) {
+  for (const t of [...r.events.filter((e) => e.kind !== 'lost' && e.kind !== 'named' && e.t <= r.seaTime).map((e) => e.t), r.seaTime]) {
     if (t - last > longest) [longest, from] = [t - last, last];
     last = t;
   }

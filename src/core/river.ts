@@ -5,6 +5,7 @@
 import { C, L, Land, NX, NY, SEA_X, W, sample } from './land.ts';
 import { clamp, rng, smooth } from './rng.ts';
 import { light } from './season.ts';
+import { nameFor, type Facts, type NameId } from './names.ts';
 
 export const STEP = 0.1, YEAR = 60, DS = 9;
 
@@ -21,10 +22,18 @@ export interface Node { x: number; y: number; b: number; V: number; F: number; S
 export interface Lake { pts: { x: number; y: number; w: number; z: number }[]; V: number; V0: number; t: number }
 /** Why a village is there. It only says what the run itself knows: when the water came, and what you did then. */
 export interface Why { year: number; how: How; tick: number }
-export interface Village { x: number; y: number; homes: number; room: number; good: number; since: number; why: Why; bridge: { x: number; y: number; turn: number; span: number } | null; flooded: number }
-export type Kind = 'cattle' | 'kites' | 'grown' | 'lamps' | 'bend' | 'herons' | 'gulls' | 'moss' | 'woods' | 'falls' | 'fish' | 'village' | 'field' | 'birds' | 'walker' | 'lake' | 'bridge' | 'boat' | 'joined' | 'flood' | 'lost' | 'sea';
-export interface Event { t: number; kind: Kind; x: number; y: number }
+export interface Village { x: number; y: number; homes: number; room: number; good: number; since: number; why: Why; bridge: { x: number; y: number; turn: number; span: number } | null; flooded: number; name: NameId; memo: Memo }
+/** What a village remembers of you. */
+export interface Memo { first: boolean; dist0: number; dist: number; furthest: number; still: number; side: number; crossed: boolean; floods: number; lastFlood: number }
+/** Made once, behind you. It holds water back, until a gate is opened in it or the rains take it. */
+export interface Dam { x: number; y: number; turn: number; span: number; year: number; V: number; state: 'standing' | 'gate' | 'broken'; rushed: number }
+/** A second or third way to the sea. */
+export interface Arm { pts: { x: number; y: number; b: number; w: number }[]; side: -1 | 1; V: number; S: number; atSea: boolean }
+export type Kind = 'cattle' | 'kites' | 'grown' | 'lamps' | 'bend' | 'herons' | 'gulls' | 'moss' | 'woods' | 'falls' | 'fish' | 'village' | 'field' | 'birds' | 'walker' | 'lake' | 'bridge' | 'boat' | 'joined' | 'flood' | 'lost' | 'sea' | 'dam' | 'gate' | 'broke' | 'arm' | 'named';
+export interface Event { t: number; kind: Kind; x: number; y: number; name?: NameId }
 
+/** How much water the lake behind the dam can keep. */
+const DAM_HOLDS = 9000;
 /** No river cuts below the sea it runs to. */
 const bottom = (x: number) => -2 + Math.max(0, L - x) * 0.0025;
 
@@ -44,6 +53,12 @@ export class River {
   lakes: Lake[] = [];
   villages: Village[] = [];
   events: Event[] = [];
+  dam: Dam | null = null;
+  arms: Arm[] = [];
+  private damAt = -1;
+  private armAt: number[] = [];
+  private lastLean = 0;
+  private made = 0;
   atSea = false;
   seaTime = 0;
   /** Somebody who was a child in the first village, walking your bank: how far down the river they are. */
@@ -94,7 +109,10 @@ export class River {
 
   step(): void {
     this.ticks++;
+    if (this.ticks % 5 === 1) this.places();
     this.water(STEP);
+    this.delta(STEP);
+    this.damming(STEP);
     if (!this.atSea) this.lead(STEP);
     if (++this.since === 5) {
       this.since = 0;
@@ -146,6 +164,30 @@ export class River {
       outS = o.S * f;
       o.V -= out;
       o.S -= outS;
+      const dam = this.dam;
+      if (dam && i === this.damAt && dam.state !== 'broken') {
+        // The wall keeps most of the water back and all the silt it keeps.
+        const kept = out * (dam.state === 'gate' ? 0.25 : 0.6), mud = outS * 0.5;
+        dam.V += kept;
+        out -= kept;
+        outS -= mud;
+        book.settled += mud;
+        const over = Math.max(0, dam.V - DAM_HOLDS) * Math.min(1, dt);
+        dam.V -= over;
+        out += over;
+        // Its fields drink from it.
+        const drunk = dam.V * 0.01 * dt;
+        dam.V -= drunk;
+        book.ground += drunk;
+      }
+      for (let k = 0; k < this.arms.length; k++) {
+        if (this.armAt[k] !== i) continue;
+        const arm = this.arms[k]!, v = out * 0.3, m = outS * 0.3;
+        arm.V += v;
+        arm.S += m;
+        out -= v;
+        outS -= m;
+      }
       o.q += (out / dt - o.q) * Math.min(1, dt / 25);
       o.w += (clamp(1.35 * Math.sqrt(o.q), 3, 38) - o.w) * Math.min(1, dt / 20);
       // Over the banks and back again.
@@ -239,6 +281,8 @@ export class River {
 
   /** A bank where people live is planted and piled with stones: bends there move at a third of the pace. */
   private holds(o: Node) {
+    const dam = this.dam;
+    if (dam && dam.state !== 'broken' && Math.hypot(dam.x - o.x, dam.y - o.y) < 45) return 0;
     for (const v of this.villages) {
       if (Math.abs(v.x - o.x) < 60 && Math.abs(v.y - o.y) < 60 && Math.hypot(v.x - o.x, v.y - o.y) < 60) return 1 / 3;
     }
@@ -447,6 +491,8 @@ export class River {
         v.flooded = year;
         v.homes = Math.max(1, v.homes - 4);
         v.good = Math.min(1, v.good + 0.12);
+        v.memo.floods++;
+        v.memo.lastFlood = this.year;
         this.events.push({ t: this.t, kind: 'flood', x: v.x, y: v.y });
       }
     }
@@ -472,9 +518,165 @@ export class River {
     return { x: o.x - (ty / m) * side, y: o.y + (tx / m) * side };
   }
 
+  /** How many points down the river the dam is, or -1 when the water goes round it. */
+  get damNode() { return this.damAt; }
+
+  /** Where along the river the dam and the mouths are now: the river moves, and its points with it. */
+  private places() {
+    const near = (x: number, y: number, reach: number) => {
+      let best = -1, d = reach;
+      this.nodes.forEach((o, i) => {
+        const e = Math.hypot(o.x - x, o.y - y);
+        if (e < d) [d, best] = [e, i];
+      });
+      return best;
+    };
+    // If the river has left the wall, it holds nothing back.
+    this.damAt = this.dam ? near(this.dam.x, this.dam.y, 30) : -1;
+    this.armAt = this.arms.map((a) => near(a.pts[0]!.x, a.pts[0]!.y, 60));
+  }
+
+  /** In the last flat land a lean splits you, up to three ways to the sea. */
+  private delta(dt: number) {
+    const h = this.head, lean = this.hand.lean;
+    if (lean && !this.lastLean && !this.atSea && h.x > SEA_X - 330 && h.x < SEA_X - 70 && this.arms.length < 2) {
+      const last = this.arms[this.arms.length - 1];
+      if (!last || h.x - last.pts[0]!.x > 60) {
+        // The new mouth goes the way you are leaving.
+        const side = (last ? -last.side : -lean) as -1 | 1;
+        this.arms.push({ pts: [{ x: h.x, y: h.y, b: h.b, w: h.w * 0.6 }], side, V: 0, S: 0, atSea: false });
+        this.events.push({ t: this.t, kind: 'arm', x: h.x, y: h.y });
+      }
+    }
+    this.lastLean = lean;
+    const book = this.book;
+    for (const a of this.arms) {
+      let tip = a.pts[a.pts.length - 1]!;
+      if (!a.atSea) {
+        const before = a.pts[a.pts.length - 2], turn = a.side * (0.55 + 0.4 * Math.sin((tip.x + tip.y) / 45));
+        // As fast down the valley as you are, so that every mouth is open when you arrive.
+        const x = tip.x + 1.5 * dt, y = clamp(tip.y + Math.tan(turn) * dt, -345, 345);
+        const next = { x, y, b: Math.max(bottom(x), tip.b - 0.01 * dt), w: Math.max(5, h.w * 0.55) };
+        // The last point is the moving tip; a new one is left every few paces.
+        if (before && Math.hypot(tip.x - before.x, tip.y - before.y) < DS) a.pts[a.pts.length - 1] = next;
+        else a.pts.push(next);
+        tip = next;
+        a.atSea = tip.x > SEA_X + 25;
+      }
+      const v = a.V * 0.05 * dt, m = a.S * 0.05 * dt;
+      a.V -= v;
+      a.S -= m;
+      if (a.atSea) {
+        book.sea += v;
+        book.siltSea += m;
+      } else {
+        book.ground += v;
+        book.settled += m;
+      }
+    }
+  }
+
+  /** The people who keep the wall learn to open it. You can also take it away, rushing in the rains. */
+  private damming(dt: number) {
+    const dam = this.dam;
+    if (!dam || dam.state === 'broken') return;
+    if (this.hand.pace > 0 && this.flow > 1.6 && this.damAt >= 0) dam.rushed += dt;
+    if (dam.rushed > 7) {
+      dam.state = 'broken';
+      // All that was held comes down at once, into the bed below.
+      const below = this.nodes[Math.min(this.nodes.length - 1, this.damAt + 1)]!;
+      below.V += dam.V;
+      dam.V = 0;
+      this.events.push({ t: this.t, kind: 'broke', x: dam.x, y: dam.y });
+    } else if (dam.state === 'standing' && this.year - dam.year > 7) {
+      dam.state = 'gate';
+      this.events.push({ t: this.t, kind: 'gate', x: dam.x, y: dam.y });
+    }
+  }
+
+  /** Between years 22 and 28, at a narrow place above a large village. */
+  private buildDam() {
+    if (this.dam || this.atSea || this.year < 22 + (this.seed % 5) || this.year > 30) return;
+    const N = this.nodes, land = this.land.height;
+    const big = [...this.villages].sort((a, b) => b.homes - a.homes).filter((v) => v.homes >= (this.year < 25 ? 12 : 5) && v.x > this.head.x * 0.35);
+    for (const v of big) {
+      let at = -1, d = 70;
+      N.forEach((o, i) => {
+        const e = Math.hypot(o.x - v.x, o.y - v.y);
+        if (e < d) [d, at] = [e, i];
+      });
+      let best = -1, high = -Infinity;
+      for (let i = Math.max(12, at - 34); i <= at - 8; i++) {
+        const a = N[i - 1]!, o = N[i]!, b = N[i + 1]!, tx = b.x - a.x, ty = b.y - a.y, m = Math.hypot(tx, ty) || 1, r = o.w / 2 + 30;
+        // Narrow: high ground close on both sides.
+        const sides = Math.min(sample(land, o.x - (ty / m) * r, o.y + (tx / m) * r), sample(land, o.x + (ty / m) * r, o.y - (tx / m) * r)) - o.b - o.w * 0.15;
+        if (sides > high && !this.villages.some((w) => Math.hypot(w.x - o.x, w.y - o.y) < o.w / 2 + 14)) [high, best] = [sides, i];
+      }
+      if (best < 0) continue;
+      const a = N[best - 1]!, o = N[best]!, b = N[best + 1]!;
+      this.dam = { x: o.x, y: o.y, turn: Math.atan2(b.y - a.y, b.x - a.x), span: o.w + 16, year: this.year, V: 0, state: 'standing', rushed: 0 };
+      this.damAt = best;
+      this.events.push({ t: this.t, kind: 'dam', x: o.x, y: o.y });
+      return;
+    }
+  }
+
+  /** What each village has seen of you this year, and what it therefore calls you. */
+  private naming() {
+    const N = this.nodes, year = this.year, used = new Map<NameId, number>(), dam = this.dam;
+    for (const v of this.villages) used.set(v.name, (used.get(v.name) ?? 0) + 1);
+    for (const v of this.villages) {
+      let at = 0, d = Infinity;
+      N.forEach((o, i) => {
+        const e = Math.hypot(o.x - v.x, o.y - v.y);
+        if (e < d) [d, at] = [e, i];
+      });
+      const o = N[at]!, a = N[Math.max(0, at - 4)]!, b = N[Math.min(N.length - 1, at + 4)]!, m = v.memo;
+      const turned = Math.atan2(b.y - o.y, b.x - o.x) - Math.atan2(o.y - a.y, o.x - a.x);
+      const dist = Math.max(0, d - o.w / 2), born = year - v.since < 0.5;
+      const side = Math.sign((b.x - a.x) * (v.y - o.y) - (b.y - a.y) * (v.x - o.x));
+      const moved = born ? 0 : Math.abs(dist - m.dist);
+      if (born) [m.dist0, m.side, m.furthest] = [dist, side, dist];
+      else if (side && m.side && side !== m.side && dist > 8) m.crossed = true;
+      m.still = !born && moved < 4 ? m.still + 1 : 0;
+      m.dist = dist;
+      m.furthest = Math.max(m.furthest, dist);
+      let damWord: Facts['dam'] = 'none';
+      if (dam) {
+        const above = this.damAt >= 0 ? this.damAt - at : 0;
+        // Only those who live near the wall call you by it.
+        const by = Math.hypot(v.x - dam.x, v.y - dam.y);
+        if (dam.state !== 'standing' && by < 230) damWord = dam.state;
+        else if (dam.state === 'standing' && above >= 0 && by < 190) damWord = 'kept';
+        else if (dam.state === 'standing' && v.x > dam.x + 60 && by < 300) damWord = 'below';
+      }
+      const facts: Facts = {
+        first: m.first, how: v.why.how, age: Math.floor(year - v.since), u: v.x / L, dist, dist0: m.dist0, furthest: m.furthest,
+        width: o.w, slope: Math.max(0, (a.b - b.b) / (Math.hypot(b.x - a.x, b.y - a.y) || 1)),
+        bend: Math.abs(Math.atan2(Math.sin(turned), Math.cos(turned))), moved, still: m.still, crossed: m.crossed,
+        floods: m.floods, dry: year - (m.floods ? m.lastFlood : v.since), homes: v.homes, room: v.room,
+        neighbours: this.villages.filter((w) => w !== v && Math.hypot(w.x - v.x, w.y - v.y) < 130).length,
+        lake: this.lakes.some((k) => k.pts.some((p) => Math.hypot(p.x - v.x, p.y - v.y) < 60)),
+        hill: this.land.spurs.some((q) => Math.hypot(q.x + 60 - v.x, q.y - v.y) < 130),
+        bridge: !!v.bridge,
+        bridgeLost: !!v.bridge && !N.some((p) => Math.hypot(p.x - v.bridge!.x, p.y - v.bridge!.y) < p.w / 2 + 7),
+        dam: damWord,
+        arm: this.arms.some((r) => r.pts.some((p) => Math.hypot(p.x - v.x, p.y - v.y) < 85)),
+      };
+      // A new village has not yet a name; a large thing that has already happened may give it one at once.
+      const next = nameFor(facts, born ? null : v.name, used);
+      if (next !== v.name || born) {
+        used.set(v.name, (used.get(v.name) ?? 1) - 1);
+        v.name = next;
+        used.set(next, (used.get(next) ?? 0) + 1);
+        this.events.push({ t: this.t, kind: 'named', x: v.x, y: v.y, name: next });
+      }
+    }
+  }
+
   /** Once a year: people come to good places by the water, grow, and leave when it takes their houses or goes away. */
   private settle() {
-    const N = this.nodes, year = this.year;
+    const N = this.nodes;
     for (const v of this.villages) {
       let d = Infinity, near = N[0]!;
       for (const o of N) {
@@ -485,6 +687,7 @@ export class River {
         v.homes = 0;
         this.events.push({ t: this.t, kind: 'lost', x: v.x, y: v.y });
       } else if (d > 130) v.homes = Math.max(0, v.homes - 1);
+      else if (this.dam?.state === 'standing' && v.x > this.dam.x + 150 && v.good < 0.55) v.homes = Math.max(0, v.homes - 2.5);
       else v.homes = Math.min(v.room, v.homes + 0.5 + 1.2 * v.good);
       if (v.homes >= 6) this.first('field', v.x, v.y);
       // A village grown large enough puts a bridge across the water beside it, and boats follow.
@@ -496,7 +699,13 @@ export class River {
       }
     }
     this.villages = this.villages.filter((v) => v.homes > 0);
-    if (N.length < 30) return;
+    this.buildDam();
+    if (N.length >= 30) this.people();
+    this.naming();
+  }
+
+  private people() {
+    const N = this.nodes, year = this.year;
     // Places belong to the land, not to a dice: the same spot is as good in every river of this seed. Only the water differs.
     if (!this.spots) {
       const g = rng(this.seed * 13 + 5);
@@ -534,7 +743,8 @@ export class River {
         if (e < d) [d, by] = [e, o];
       }
       const why: Why = { year: Math.floor(by.born / (YEAR / STEP)) + 1, how: by.how, tick: by.born };
-      this.villages.push({ x, y, homes: 3, room: 7 + Math.round(20 * good), good, since: year, why, bridge: null, flooded: -1 });
+      const memo: Memo = { first: this.made++ === 0, dist0: 0, dist: 0, furthest: 0, still: 0, side: 0, crossed: false, floods: 0, lastFlood: 0 };
+      this.villages.push({ x, y, homes: 3, room: 7 + Math.round(20 * good), good, since: year, why, bridge: null, flooded: -1, name: 'newcomer', memo });
       this.events.push({ t: this.t, kind: 'village', x, y });
       made++;
     }
@@ -548,6 +758,11 @@ export class River {
       silt += o.S;
     }
     for (const k of this.lakes) water += k.V;
+    for (const a of this.arms) {
+      water += a.V;
+      silt += a.S;
+    }
+    water += this.dam?.V ?? 0;
     const b = this.book;
     return {
       waterIn: b.in, waterHeld: water, air: b.air, ground: b.ground, sea: b.sea,

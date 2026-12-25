@@ -1,0 +1,1109 @@
+# Names of real rivers, from Natural Earth (public domain): ne_10m_rivers_lake_centerlines, name, name_alt, name_en, name_hi.
+Abay
+Adige
+Adycha
+Ahuriri
+Ajajú
+Akobo
+Aksu
+Al Furat
+Alabama
+Alazeya
+Albany
+Albert Nile
+Aldan
+Aliakmonas
+Alima
+Allegheny
+Altamaha
+Amapari
+Amazon
+Amazonas
+Amgun’
+Amu  Darya
+Amur
+Anabar
+Anadyr’
+Anderson
+Angara
+Aoukalé
+Aparima
+Apure
+Araguaia
+Aras
+Arctic Red
+Argun’
+Aripuanã
+Ariège
+Arkansas
+Arnaud
+Aruwimi
+Asahan
+Assiniboine
+Atbara
+Atengo
+Athabasca
+Atoyac
+Atrak
+Atrato
+Atrek
+Atshan
+Auob
+Awash
+Awatere
+Ayeyarwady
+Aïna
+Ba
+Babine
+Back
+Bafing
+Bagoé
+Bahr Aouk
+Bahr el  Zeraf
+Bahr el Jebel
+Bajang
+Bakoy
+Balak
+Baliem
+Balsas
+Bamingui
+Banas
+Bandama
+Bandama Blanc
+Bani
+Baoulé
+Baram
+Barito
+Barwon
+Bavispe
+Bayou Lafourche
+Bear
+Beas
+Beaver
+Bei
+Belaya
+Bell
+Beni
+Benue
+Bermejo
+Betsiboka
+Betwa
+Bhima
+Bighorn
+Bikin
+Biya
+Black
+Black Volta
+Blackwood
+Blue Nile
+Bogcang
+Bois
+Bojana
+Bol’shaya Kuonamka
+Bol’shoy Anyuy
+Bol’shoy Yenisey
+Bol’shoy Yugan
+Bomu
+Borcea
+Braco Menor
+Brahmani
+Brahmaputra
+Branco
+Bratul Chillia
+Bratul Sfintu Gheorghe
+Bratul Sulina
+Brazos
+Broad
+Bug
+Buh
+Buller
+Buna
+Bunga
+Burdekin
+Burnett
+Burnside
+Busira
+Byk Menderes
+Bykovskaya Protoka
+Bytantay
+Bénoué
+Bío-Bío
+Ca
+Cagayan
+Caledon
+Caledonian Canal
+Canadian
+Caniapiscau
+Cape Fear
+Caquetá
+Carcarañá
+Caroní
+Casiquiare
+Cauca
+Cauvery
+Cedar
+Cess
+Ceyhan
+Chambal
+Chambeshi
+Chang Jiang
+Chao Phraya
+Chaor
+Chara
+Chari
+Chattahoochee
+Chattooga
+Chenab
+Cheyenne
+Chi
+Chico
+Chindwin
+Chinko
+Chirrip del Atlntico
+Chixoy
+Chobe
+Chubut
+Chulym
+Chulyshman
+Chuna
+Churchill
+Chusovaya
+Clarence
+Clark Fork
+Clutha
+Coari
+Coatzacoalcos
+Coco
+Cojedes
+Colorado
+Columbia
+Colville
+Conchos
+Congaree
+Congo
+Connecticut
+Contas
+Cooper
+Copiapó
+Copper
+Coppermine
+Corantijn
+Corumba
+Courantyne
+Cowpasture
+Cree
+Cuando
+Cuanza
+Cubango
+Cuilco
+Cuito
+Culuene
+Cumberland
+Cunene
+Cuyuni
+Da
+Dadu
+Dali
+Daling
+Daly
+Dalälven
+Dam
+Damietta Branch
+Damqogkanbab
+Dan
+Danube
+Darling
+Daugava
+Delaware
+Derwent
+Des Moines
+Desaguadero
+Deseado
+Desna
+Dicle
+Digul
+Dihang
+Di’er Songhua
+Dja
+Dnepre
+Dnieper
+Dniester
+Dnipro
+Doce
+Don
+Donau
+Donets
+Dong
+Dongwe
+Donjek
+Dora Baltea
+Dordogne
+Double Mountain Fork Brazos
+Doubs
+Drau
+Drava
+Drin
+Drina
+Duero
+Dulce
+Dulgalakh
+Duliu
+Durance
+Eastmain
+Ebola
+Ebro
+Eel
+Ekwan
+El Bahr el Abyad
+El Bahr el Azraq
+Elbe
+Ems
+English
+Erdao
+Ergun
+Ertis
+Ertix
+Esil
+Esla
+Essequibo
+Euphrates
+Evros
+Exploits
+Feather
+Fen
+Ferenc Csatorna
+Fimi
+Finlay
+Firat
+Fitzroy
+Flathead
+Fly
+Fox
+Fraser
+French
+Fuchun
+Fuerte
+Gallegos
+Gambia
+Gamka
+Gamtoos
+Gan
+Gandak
+Ganges
+Garonne
+Gatineau
+Genale
+George
+Gharraf Canal
+Ghäghara
+Gila
+Glma
+Glomma
+Gods
+Godävari
+Gombe
+Gongola
+Gourits
+Grand
+Grande
+Grande Rivire de la Baleine
+Great Kei
+Great Pee Dee
+Great Ruaha
+Green
+Grey
+Grijalva
+Groundhog
+Gta lv
+Guadalquivir
+Guadiana
+Guainía
+Guaporé
+Gurupi
+Guárico
+Gwayi
+Gêba
+Hadejia
+Hai
+Hailar
+Haliacmon
+Han
+Harirud
+Harricana
+Haw
+Hawea
+Hayes
+Heilong Jiang
+Helmand
+Herlen
+Hindiyah Channel
+Holston
+Hong
+Hongshui
+Huai
+Huallaga
+Huan
+Huang
+Hudi
+Hudson
+Humboldt
+Hurunui
+Hutt
+IJssel
+Ialomita
+Ibicuí
+Ideriyn
+Igan
+Igombe
+Ile
+Iliamna Lake Outlet
+Illinois
+Inangahua
+Indaiá
+Indalsälven
+Indigirka
+Indragi
+Indravati
+Indus
+Ingoda
+Inkisi
+Inn
+Iriri
+Irrawaddy
+Irrawaddy Delta
+Irtysh
+Ishikari
+Ishim
+Ismailiya Canal
+Itiquira
+Ituri
+Ituxi
+Ivanhoe
+Ivaí
+Ivindo
+Ivinheima
+Jamanxim
+James
+Janisjoki
+Japurá
+Jari
+Javari
+Jejui Guazu
+Jequitinhonha
+Jhelum
+Jialing
+Jing
+Jinsha
+Jiparaná
+Jiulong
+John Day
+Jordan
+Jubba
+Juruena
+Juruá
+Jutaí
+Kabalebo
+Kabompo
+Kaduna
+Kadéï
+Kafue
+Kagera
+Kaladan
+Kalix
+Kama
+Kamchatka
+Kanawha
+Kangen
+Kankakee
+Kansas
+Kapuas
+Karamea
+Karkheh
+Kasai
+Kaskaskia
+Katanga
+Katherine
+Katun
+Kawarau
+Kayan
+Kazan
+Keele
+Kelkit
+Kem
+Kemijoki
+Kennebec
+Kentucky
+Kerulen
+Khatanga
+Kheta
+Khopr
+Kibali
+Kiz?lirmak
+Klamath
+Klarlven
+Kobuk
+Kokemenjoki
+Koksoak
+Kola
+Kolidam
+Kolyma
+Komadugu Yobe
+Komoé
+Kondoma
+Kong
+Konqi
+Kotto
+Kotuy
+Kouilou
+Koukourou
+Koyukuk
+Krishna
+Krong
+Kuban
+Kukhtuy
+Kura
+Kureyka
+Kuskokwim
+Kwango
+Kwilu
+Kyzyl-Khem
+Künes
+La Grande
+La Grande Rivière
+Lachlan
+Lancang
+Lek
+Lempa
+Lena
+Lerma
+Liao
+Liard
+Licungo
+Ligonha
+Limay
+Limpopo
+Linyanti
+Litani
+Liu
+Lobaye
+Logone
+Loire
+Lokoro
+Lom
+Lomami
+Lotta
+Lower Tunguska
+Lua
+Lualaba
+Luan
+Luangwa
+Luapula
+Lucala
+Lufira
+Luhit
+Luirojoki
+Lukenie
+Lukuga
+Lule lv
+Lungwebungu
+Luvua
+Luwegu
+Luza
+Lúrio
+Maas
+Macintyre
+Mackenzie
+Macquarie
+Madeira
+Madison
+Madre de Dios
+Mae Klong
+Magdalena
+Mahakam
+Mahaweli
+Mahi
+Mahäna Nadï
+Maicuru
+Main
+Malagarasi
+Malaya Ob
+Malyy Yenisey
+Mamas
+Mamberamo
+Mamoré
+Mana
+Mananantanana
+Manawatu
+Manganui
+Mangoky
+Mania
+Manicouagan
+Maningory
+Maputo
+Maquan
+Marais des Cygnes
+Marañón
+Marico
+Mariga
+Maritsa
+Markha
+Marne
+Maroni
+Masi
+Mataura
+Mattagami
+Maya
+Mazoe
+Mbam
+Mbini
+Meade
+Mearim
+Mei
+Mekong
+Mendoza
+Merrimack
+Meta
+Meuse
+Mezen
+Mico
+Min
+Mincio
+Minho
+Minnesota
+Mio
+Mira
+Miramichi
+Miranda
+Missinaibi
+Mississippi
+Missouri
+Mitchell
+Mlzes
+Moawhango
+Moctezuma
+Mogalakwena
+Mogami
+Mohaka
+Mohawk
+Mokau
+Moldau
+Molopo
+Moma
+Mongala
+Monongahela
+Moose
+Morava
+Mosel
+Motagua
+Motala strm
+Motueka
+Motueka Left Branch
+Motueka Right Branch
+Mouhoun
+Moulouya
+Mountain Nile
+Msta
+Mukhavyets
+Muling
+Mun
+Muonio
+Mur
+Murat
+Mures
+Murray
+Muskingum
+Mytinge
+Mytitha
+N. Fork Kuskokwim
+Nadym
+Nakanbé
+Nakdong
+Namekagon
+Namhan
+Nanpan
+Nanweng
+Napo
+Narmada
+Narva
+Naryn
+Natashquan
+Nechako
+Nederrijn
+Negro
+Nelson
+Neman
+Nemor
+Nemunas
+Nen
+Neris
+Ness
+Neuquén
+Neva
+New
+Ngaruroro
+Ngounie
+Ngun
+Nhamundá
+Niagara
+Niari
+Niger
+Nile
+Nizhnyaya Taymyra
+Nizhnyaya Tunguska
+Nmai
+North Platte
+North Saskatchewan
+Northern Dvina
+Nottaway
+Notwani
+Nu
+Ob
+Oconee
+Ocoña
+Oder
+Ofanto
+Ogooué
+Ogun
+Ohau
+Ohio
+Oich
+Oka
+Okavango
+Olenekskaya Protoka
+Olenëk
+Olifants
+Oloy
+Olt
+Olëkma
+Omo
+Omolon
+Onega
+Ongarue
+Onilahy
+Onon
+Orange
+Orari
+Ord
+Oreti
+Orhon
+Orinoco
+Osage
+Oti
+Ottawa
+Ou
+Oued Sebou
+Ouham
+Oulu
+Oum Er Rbia
+Ouémé
+Ozhogina
+Pahang
+Palar
+Palyavaam
+Pamir
+Panama Canal
+Pangani
+Panj
+Papaloapan
+Paraiba
+Paranapanema
+Paranaíba
+Paraná
+Parbati
+Pardo
+Parnaíba
+Patea
+Patsoyoki
+Peace
+Pearl
+Pechora
+Pecos
+Pelly
+Pembuang
+Pend Orielle
+Penner
+Penzhina
+Piako
+Piauí
+Pibor
+Pilcomayo
+Pinega
+Ping
+Pisco
+Pit
+Pivd. Buh
+Platte
+Pnuco
+Po
+Podkamennaya Tunguska
+Pomahaka
+Pongola
+Popigay
+Porcupine
+Poronay
+Potomac
+Prairie Dog Town Fork Red
+Pripyat
+Prut
+Pukaki
+Punguè
+Pur
+Purari
+Purificacin
+Purús
+Putumayo
+Pyasina
+Péribonka
+Qarqan
+Qezel Owzan
+Qin
+Quan
+Qumar
+R. des Outaouais
+Rainy
+Rakaia
+Ramu
+Rangitaiki
+Rangitata
+Rangitikei
+Ravi
+Red
+Republican
+Rhein
+Rhin
+Rhine
+Rhne
+Rhône
+Ribeira
+Richelieu
+Rio Batepito
+Rio Grande
+Rio Rapel
+Rio Salinas
+Rio das Mortes
+Ro Grande de Matagalpa
+Ro Grande de Santiago
+Roanoke
+Rogue
+Rokel
+Rong
+Roper
+Rosetta Branch
+Ruakituri
+Rufiji
+Ruki
+Rungwa
+Rupert
+Rusizi
+Ruvuma
+S. Branch Potomac
+S. Fork Kuskokwim
+S. Fork Republican
+Sabine
+Sacramento
+Sagavanirktok
+Saguenay
+Saint John
+Saint Johns
+Sakarya
+Salado
+Salinas
+Salmon
+Salween
+San Joaquin
+San Juan
+San Martin
+San Miguel
+San Pedro
+San Pedro y San Pablo
+Sanaga
+Sane
+Sanggan
+Sangha
+Sankh
+Sankuru
+Santa
+Santa Cruz
+Santa Mara
+Santee
+Santiago
+Sapt
+Sartang
+Saskatchewan
+Sassandra
+Sava
+Savannah
+Save
+Schelde
+Scioto
+Sefid
+Segre
+Seine
+Selemdzha
+Selenga
+Selenge
+Selennyakh
+Semliki
+Sepik
+Setit
+Severn
+Severnaya Dvina
+Severnaya Sos’va
+Seym
+Shabeelle
+Shama
+Shandian
+Shangani
+Shannon
+Shatt al Arab
+Shatt al Hillah
+Shebele
+Sheksna
+Shilka
+Shiquan
+Shire
+Shishhid Gol
+Simav
+Sio
+Sittong
+Skeena
+Skelleftelven
+Slave
+Snake
+Sobat
+Sokoto
+Son
+Songhua
+Song’acha
+Soroksari Duna
+Soto la Marina
+Sous
+South Nahanni
+South Platte
+South Saskatchewan
+Southern Bug
+Sprague
+Sreng
+Srepok
+St. Clair
+St. Croix
+St. Lawrence
+St. Marys
+St. Paul
+St.-Maurice
+Stanislaus
+Steldt
+Stewart
+Stikine
+Stora Lule lv
+Strymnas
+Suda
+Suez Canal
+Sukhona
+Sungari
+Sura
+Suriname
+Susitna
+Susquehanna
+Sutlej
+Suwannee
+Svir
+Swan
+Syr  Darya
+São  Francisco
+Sénégal
+Tagus
+Taieri
+Tajo
+Talkeh
+Tamar
+Tambo
+Tana
+Tanana
+Tao’er
+Tapajós
+Tapi
+Taquari
+Tarim
+Taritatu
+Tarn
+Taymura
+Taz
+Tejo
+Tekapo
+Tekeze
+Tel
+Teles Pires
+Tennessee
+Tercero
+Teslin
+Tevere
+Thames
+Thelon
+Thjórsá
+Thlewiaza
+Thompson
+Tiber
+Ticino
+Tietê
+Tigris
+Tisa
+Tista
+Tobol
+Tocantins
+Tombigbee
+Tom’
+Tone
+Tongariro
+Tongtian
+Tonle Sap
+Tornelven
+Toxkan
+Trent
+Trinity
+Trofimovskaya Protoka
+Trombetas
+Truma
+Tshuapa
+Tsiribihina
+Tsna
+Tugaloo
+Tugela
+Tukituki
+Tuloma
+Tumatskaya Protoka
+Tumbes
+Tumen
+Tumnin
+Tungabhadra
+Tuo
+Tuotuo
+Tura
+Turakina
+Tuscarawas
+Tutaekuri
+Tvertsa
+Tyung
+Uaupés
+Ubangi
+Ucayali
+Uchur
+Uda
+Udzha
+Uele
+Ugalla
+Ula
+Umzingwani
+Una
+Unini
+Unzha
+Ural
+Urique
+Uruguay
+Usa
+Ussuri
+Usumacinta
+Vaal
+Vakh
+Vasyugan
+Velhas
+Velikaya
+Ventuari
+Verde
+Verkhniy Yenisey
+Verkhnyaya Taymyra
+Victoria
+Victoria Nile
+Vienne
+Vilija
+Vilyuy
+Vina
+Vishera
+Vistula
+Vitim
+Vltava
+Volga
+Volkhov
+Volta
+Vorma
+Voronya
+Vuoksi
+Vyatka
+Vychegda
+Vym
+W. Branch Susquehanna
+Waal
+Wabash
+Waiau
+Waihou
+Waikato
+Waimakariri
+Wainganga
+Wairau
+Wairoa
+Waitaki
+Waitoa
+Wami
+Warta
+Wei
+Weir
+Weser
+Whakatane
+Whangaehu
+Whanganui
+White
+White Nile
+White Volta
+Willamette
+Wind
+Winisk
+Winnipeg
+Wisconsin
+Wu
+Wuding
+Wujia
+Wusuli
+Xar Moron
+Xi
+Xiang
+Xiliao
+Xingu
+Xun
+Yadkin
+Yalong
+Yalu
+Yamuna
+Yana
+Yangtze
+Yanisyoki
+Yapacani
+Yaque del Norte
+Yaqui
+Yarkant
+Yarlung
+Yellow
+Yellowstone
+Yenisey
+Yi
+Ying
+Yom
+Yong
+Yongding
+Yonne
+You
+Yu
+Yuan
+Yukon
+Yurungkax
+Za
+Zambezi
+Zapadnaya Dvina
+Zarafshon
+Zayü
+Za’gya
+Zeya
+Zhang
+Zi
+Zncara
+Zuo
+ngermanlven
