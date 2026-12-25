@@ -15,6 +15,7 @@ for (const [seed, habit, lang] of [[2, 'right', 'en'], [5, 'rush', 'hi'], [6, 'n
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`http://localhost:4189/?seed=${seed}&habit=${habit}&lang=${lang}`);
+  await page.click('#menu');
   await page.click('#mapButton');
   await page.click('#larger');
   await page.pdf({ path: `${out}/map-${seed}.pdf`, preferCSSPageSize: true, printBackground: true });

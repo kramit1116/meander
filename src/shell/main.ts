@@ -365,6 +365,11 @@ if (habit) {
   });
 }
 
+// After one visit the whole game is on the device. The Windows window holds it already.
+if (import.meta.env.PROD && 'serviceWorker' in navigator && location.protocol.startsWith('http')) void navigator.serviceWorker.register('./sw.js').catch(() => undefined);
+// The Windows window waits to hear that the valley is drawn; only it has `ipc`.
+const host = (window as { ipc?: { postMessage(message: string): void } }).ipc;
+let drawn = false;
 let last = performance.now(), owed = 0, sinceKept = 0;
 // ?measure shows what a picture costs on this device.
 const measure = q.has('measure') ? document.body.appendChild(Object.assign(document.createElement('pre'), { id: 'measure' })) : null;
@@ -411,6 +416,10 @@ function frame(now: number) {
   }
   if (ending) $('name').hidden = true;
   view.draw(river, dt, still);
+  if (!drawn && view.info().triangles > 0) {
+    drawn = true;
+    host?.postMessage('drawn');
+  }
   // What a test can read without a picture.
   document.body.dataset['at'] = `${river.head.x.toFixed(0)} ${river.head.y.toFixed(1)} ${river.hand.lean} ${river.hand.pace} ${river.ticks}`;
   requestAnimationFrame(frame);

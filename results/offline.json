@@ -1,0 +1,7 @@
+{
+ "what": "node tools/offline.mjs",
+ "opensAndPlaysOffline": true,
+ "savesThePictureOffline": true,
+ "requestsToOtherAddresses": [],
+ "errors": []
+}
