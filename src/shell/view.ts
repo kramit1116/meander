@@ -1,6 +1,8 @@
 /** A plain picture of the valley: enough to feel the hand. The painted look is the next milestone. */
 import * as T from 'three';
 import { C, L, NX, NY, W, cellOf, longways, sample } from '../core/land.ts';
+import { DS } from '../core/river.ts';
+import { SHORE, toTheSea } from '../core/shore.ts';
 import { beyond, follow, groundOf, lift, toBeSeen } from '../core/camera.ts';
 import { noise, rng } from '../core/rng.ts';
 import { light, type Light } from '../core/season.ts';
@@ -13,6 +15,8 @@ const DYES = ['#cf9b45', '#b8694f', '#5f7f93', '#7f9a55', '#e0c48c', '#8f5a4a', 
 const SNOW = hex('#eef0ea'), ROCK = hex('#868d87'), DRY = hex('#bba97c'), GREEN = hex('#7c9460'), SILT = hex('#d9bd90'), FIELDS = [hex('#d4b54a'), hex('#8fa84f')];
 /** By day the river is the lightest thing in the picture; at evening it keeps the last of the sky. */
 const SKY = [new T.Color('#c9d0c4'), new T.Color('#2b3f4e')] as const, WATER = [new T.Color('#e4f6f4'), new T.Color('#c9a98e')] as const;
+/** The colour of melt water, where the river begins. */
+const SPRING: RGB = [0.76, 0.9, 0.95];
 const TREES = 9000, HUTS = 1600, STRIP = 48, GLINTS = 260, BOULDERS = 260, PEBBLES = 420;
 
 /** Dark rock standing out of the snow, so that high ground is not one white sheet. */
@@ -149,7 +153,7 @@ export class View {
     this.water = new T.Mesh(new T.BufferGeometry(), this.waterSkin);
     this.water.frustumCulled = false;
     const sea = new T.Mesh(new T.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), this.seaSkin);
-    sea.position.set(L + 4440, -0.6, 0);
+    sea.position.set(L + 4440, SHORE, 0);
     this.huts = new T.InstancedMesh(new T.ConeGeometry(1, 1, 4).rotateY(Math.PI / 4), new T.MeshLambertMaterial({ color: '#a8603f' }), HUTS);
     // A tree is one round dab.
     this.trees = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), misted(new T.MeshLambertMaterial({ color: '#4f6e45', flatShading: true })), TREES);
@@ -311,22 +315,32 @@ export class View {
       return ground(back, j) * (1 - (at - j)) + ground(back, j + 1) * (at - j);
     };
     const RP: number[] = [], RK: number[] = [], RI: number[] = [], paths: [number, number][][] = [];
+    // Where the river lies over its first paces: the threads run on into it at its own height, so there is no step.
+    const level = (x: number, y: number) => {
+      const N = r.nodes, at = T.MathUtils.clamp(x / DS, 0, N.length - 1.001), i = Math.floor(at), f = at - i, a = N[i]!, b = N[i + 1]!;
+      return Math.max((a.b + r.depth(a)) * (1 - f) + (b.b + r.depth(b)) * f + 0.55, sample(r.g, Math.max(0, x), y) + 1.6);
+    };
     for (let k = 0; k < 5; k++) {
       const from = 60 + dabs() * 180, off = (k - 2) * 34 + (dabs() - 0.5) * 30, sway = 5 + dabs() * 8, phase = dabs() * 6.28, path: [number, number][] = [];
-      for (let i = 0; i <= 40; i++) {
-        const t = i / 40, back = from * (1 - t), y = spring.y + off * (1 - t) ** 1.5 + (Math.sin(t * 11 + phase) * sway + Math.sin(t * 29 + phase * 2) * sway * 0.3) * (1 - t);
+      for (let i = 0; i <= 46; i++) {
+        // Past 40 the thread has met the others, and runs on a little way inside the river.
+        const t = Math.min(1, i / 40), back = i > 40 ? -(i - 40) * 3.5 : from * (1 - t);
+        const y = spring.y + off * (1 - t) ** 1.5 + (Math.sin(t * 11 + phase) * sway + Math.sin(t * 29 + phase * 2) * sway * 0.3) * (1 - t);
         path.push([back, y]);
       }
       paths.push(path);
       const first = RP.length / 3;
       path.forEach(([back, y], i) => {
         // Never the same width for long, as water finds its way between stones.
-        const t = i / 40, half = (0.12 + 0.75 * t * t) * (1 + 0.45 * Math.sin(i * 1.7 + phase));
+        const t = Math.min(1, i / 40), half = (0.12 + 0.75 * t * t) * (1 + 0.45 * Math.sin(i * 1.7 + phase) * (1 - t * t));
+        const near = 1 - T.MathUtils.smoothstep(back, 0, 40), gone = 1 - T.MathUtils.smoothstep(-back, 6, 21);
         for (const side of [-2, 0, 2]) {
-          RP.push(-back, up(back, y + side * half) + 0.5, y + side * half);
+          const at = y + side * half;
+          // Above the river's head the threads lie on the snow, lifted near the end to meet the water.
+          RP.push(-back, back > 0 ? up(back, at) + 0.5 + (near ? (level(0, at) - up(0, at) - 0.5) * near : 0) : level(-back, at), at);
           // Thin and faint where it starts.
           if (side) RK.push(0.3, 0.42, 0.45, 0);
-          else RK.push(0.76, 0.9, 0.95, Math.min(0.85, t * 1.6));
+          else RK.push(...SPRING, Math.min(0.85, t * 1.6) * gone);
         }
         if (i) {
           const v = first + i * 3;
@@ -347,7 +361,7 @@ export class View {
     this.scene.add(this.rills);
     // Small wet stones along them, so that it is seen how small all this is.
     for (let i = 0; i < PEBBLES; i++) {
-      const [back, y] = paths[i % 5]![Math.floor(dabs() * 41)]!, aside = (dabs() < 0.5 ? -1 : 1) * (1.6 + dabs() ** 2 * 26), s = 0.25 + dabs() ** 4 * 1.6;
+      const [back, y] = paths[i % 5]![Math.floor(dabs() * 40)]!, aside = (dabs() < 0.5 ? -1 : 1) * (1.6 + dabs() ** 2 * 26), s = 0.25 + dabs() ** 4 * 1.6;
       q.setFromEuler(new T.Euler(dabs() * 3, dabs() * 3, dabs() * 3));
       // Some lie a little way down the far side too, but none in your bed.
       const x = back < 1 ? dabs() * 60 : -back;
@@ -487,36 +501,66 @@ export class View {
     const smoothed = (n: readonly { x: number; y: number; w: number }[], lift: (i: number) => number) => {
       const out: { x: number; y: number; w: number; z: number }[] = [], at = (i: number) => n[T.MathUtils.clamp(i, 0, n.length - 1)]!;
       const spline = (a: number, b: number, c: number, d: number, t: number) => b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+      // A corner sharper than the water is wide is eased, or the two edges of the ribbon would cross.
+      const eased = n.map((o, i) => {
+        const a = at(i - 1), b = at(i + 1), ux = o.x - a.x, uy = o.y - a.y, vx = b.x - o.x, vy = b.y - o.y;
+        const sharp = T.MathUtils.smoothstep(Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)), 0.5, 1.4);
+        return { x: o.x + ((a.x + b.x) / 2 - o.x) * sharp * 0.7, y: o.y + ((a.y + b.y) / 2 - o.y) * sharp * 0.7, w: o.w };
+      });
+      const p = (i: number) => eased[T.MathUtils.clamp(i, 0, n.length - 1)]!;
       for (let i = 0; i < n.length - 1; i++) {
-        const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+        const [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)];
         for (let k = 0; k < 3; k++) {
           const t = k / 3;
           out.push({ x: spline(a.x, b.x, c.x, d.x, t), y: spline(a.y, b.y, c.y, d.y, t), w: b.w + (c.w - b.w) * t, z: lift(i) + (lift(i + 1) - lift(i)) * t });
         }
       }
-      if (n.length) out.push({ x: at(n.length - 1).x, y: at(n.length - 1).y, w: at(n.length - 1).w, z: lift(n.length - 1) });
+      if (n.length) out.push({ x: p(n.length - 1).x, y: p(n.length - 1).y, w: p(n.length - 1).w, z: lift(n.length - 1) });
       return out;
     };
-    const strip = (points: readonly { x: number; y: number; w: number }[], lift: (i: number) => number, tint: RGB, tip = 0) => {
-      const n = smoothed(points, lift), s = P.length / 3, across = ACROSS.length;
+    const strip = (points: readonly { x: number; y: number; w: number }[], lift: (i: number) => number, tint: RGB, { tip = 0, spring = false, round = false, sea = -1 } = {}) => {
+      const n = smoothed(points, lift), s = P.length / 3, across = ACROSS.length, last = n.length - 1;
+      // How tight each place turns, and to which hand. A ribbon wider than its bend would lie over itself.
+      const tight = n.map((o, i) => {
+        const a = n[Math.max(0, i - 3)]!, b = n[Math.min(last, i + 3)]!;
+        const ux = o.x - a.x, uy = o.y - a.y, vx = b.x - o.x, vy = b.y - o.y, u = Math.hypot(ux, uy), v = Math.hypot(vx, vy);
+        if (!u || !v) return 0;
+        return Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy) / ((u + v) / 2);
+      });
+      /** The widest the ribbon may be on the side `off`, taken over the neighbours so that the edge stays smooth. */
+      const room = (i: number, off: number) => {
+        let most = Infinity;
+        for (let k = Math.max(0, i - 4); k <= Math.min(last, i + 4); k++) {
+          const t = tight[k]!;
+          if (t * off < 0) most = Math.min(most, 0.85 / Math.abs(t));
+        }
+        return most;
+      };
       n.forEach((o, i) => {
-        const a = n[Math.max(0, i - 1)]!, b = n[Math.min(n.length - 1, i + 1)]!, m = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        const a = n[Math.max(0, i - 1)]!, b = n[Math.min(last, i + 1)]!, m = Math.hypot(b.x - a.x, b.y - a.y) || 1;
         const tx = (b.x - a.x) / m, ty = (b.y - a.y) / m;
         // Which way it is turning here, -1 to 1.
-        const c = n[Math.max(0, i - 9)]!, d = n[Math.min(n.length - 1, i + 9)]!;
+        const c = n[Math.max(0, i - 9)]!, d = n[Math.min(last, i + 9)]!;
         const turn = T.MathUtils.clamp(Math.atan2((o.x - c.x) * (d.y - o.y) - (o.y - c.y) * (d.x - o.x), (o.x - c.x) * (d.x - o.x) + (o.y - c.y) * (d.y - o.y)) * 1.8, -1, 1);
-        // The front is a tongue of water, not a cut end; the spring comes up small out of the stones.
-        const tongue = tip ? Math.sqrt(Math.min(1, (n.length - 1 - i + 0.75) / (tip * 3))) : 1;
-        const source = tip ? Math.min(1, 0.4 + i / 15) : 1;
-        const h = Math.max(o.w * 0.5, 2.8) * tongue * source, z = o.z;
+        // The front is a tongue of water, not a cut end, and so are both ends of water left behind.
+        const taper = (left: number, over: number) => Math.sqrt(Math.min(1, (left + 0.4) / over));
+        const ends = (tip ? taper(last - i, tip * 3) : 1) * (round ? taper(i, 14) * taper(last - i, 14) : 1);
+        // The spring comes up small out of the threads, in their colour, and grows into the river.
+        const young = spring ? 1 - T.MathUtils.smoothstep(i, 0, 30) : 0;
+        // Into the sea: the banks go first, then the water itself, in a widening fan.
+        const out = sea >= 0 && i > sea * 3 ? (i - sea * 3) / Math.max(1, last - sea * 3) : 0;
+        const full = Math.max(o.w * 0.5, 2.8) * ends, h = full + (Math.min(full, 1.3) - full) * young, z = o.z;
+        const here = mix(tint, SPRING, young), seen = spring ? Math.min(1, i / 4) : 1;
         for (const off of ACROSS) {
-          const x = o.x + ty * h * off, y = o.y - tx * h * off, bank = Math.abs(off) > 1;
+          const wide = Math.min(h * Math.abs(off), room(i, off)) * Math.sign(off);
+          const x = o.x + ty * wide, y = o.y - tx * wide, bank = Math.abs(off) > 1;
           // Never under the ground it lies on, which is drawn on a coarser grid than a young river.
           const at = bank ? sample(r.g, x, y) + (o.w < 9 ? 1.2 : 0.45) : Math.max(z, sample(r.g, x, y) + (o.w < 9 ? 1.5 : 0.6));
           P.push(x, at, y);
           const outer = T.MathUtils.clamp(off * turn, 0, 1), edge = Math.abs(off) === 1;
-          const shade: RGB = bank ? [0.3, 0.36, 0.36] : edge ? mix([0.66, 0.82, 0.84], [0.4, 0.6, 0.68], outer) : mix([1, 1, 1], [0.6, 0.78, 0.84], outer);
-          K.push(tint[0] * shade[0], tint[1] * shade[1], tint[2] * shade[2], bank ? 0 : 1);
+          const calm = 1 - out, deep = (v: RGB) => mix([1, 1, 1], v, calm);
+          const shade: RGB = bank ? [0.3, 0.36, 0.36] : edge ? deep(mix([0.66, 0.82, 0.84], [0.4, 0.6, 0.68], outer)) : deep(mix([1, 1, 1], [0.6, 0.78, 0.84], outer));
+          K.push(here[0] * shade[0], here[1] * shade[1], here[2] * shade[2], bank ? 0 : seen * (edge ? calm * calm : Math.min(1, calm * 1.6)));
         }
         if (i) {
           const k = s + i * across;
@@ -526,15 +570,22 @@ export class View {
     };
     const bed: Node[] = r.nodes;
     // Just over the bank: the grid of the ground is coarser than a young river, and would show through it.
-    strip(bed, (i) => bed[i]!.b + r.depth(bed[i]!) + 0.5, [1, 1, 1], r.atSea ? 0 : 6);
-    for (const arm of r.arms) if (arm.pts.length > 1) strip(arm.pts, (i) => arm.pts[i]!.b + 2.4, [0.97, 0.98, 0.98], arm.atSea ? 0 : 4);
+    const flow = (pts: readonly { x: number; y: number; w: number }[], lift: (i: number) => number, tint: RGB, tip: number, spring: boolean) => {
+      // Once you have reached the sea every way you took is seen to run into it.
+      if (!r.atSea) return strip(pts, lift, tint, { tip, spring });
+      const m = toTheSea(r.g, pts);
+      const height = (i: number) => (i < pts.length ? lift(i) : Math.max(sample(r.g, m.water[i]!.x, m.water[i]!.y) + 0.6, SHORE + 0.3));
+      strip(m.water, height, tint, { spring, sea: m.sea });
+    };
+    flow(bed, (i) => bed[i]!.b + r.depth(bed[i]!) + 0.5, [1, 1, 1], 6, true);
+    for (const arm of r.arms) if (arm.pts.length > 1) flow(arm.pts, (i) => arm.pts[i]!.b + 2.4, [0.97, 0.98, 0.98], arm.atSea ? 0 : 4, false);
     // Behind a whole wall the water stands wide.
     const at = r.damNode;
     if (r.dam && r.dam.state !== 'broken' && at > 14) {
       const full = Math.min(1, r.dam.V / 5000), top = bed[at]!.b + r.depth(bed[at]!) + 1;
       strip(bed.slice(at - 14, at + 1).map((o, i) => ({ x: o.x, y: o.y, w: o.w * (1 + 2.6 * full * Math.sin(Math.PI * 0.55 * (i / 14))) })), (i) => Math.max(top, bed[at - 14 + i]!.b + r.depth(bed[at - 14 + i]!) + 0.7), [0.86, 0.92, 0.92]);
     }
-    for (const lake of r.lakes) if (lake.V > lake.V0 * 0.1) strip(lake.pts, (i) => lake.pts[i]!.z + 0.2, [0.74, 0.8, 0.8]);
+    for (const lake of r.lakes) if (lake.V > lake.V0 * 0.1) strip(lake.pts, (i) => lake.pts[i]!.z + 0.2, [0.74, 0.8, 0.8], { round: true });
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
     g.setAttribute('color', new T.Float32BufferAttribute(K, 4));
