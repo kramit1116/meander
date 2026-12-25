@@ -77,6 +77,16 @@ function hills(r: River): string {
 
 interface Label { v: Village; x: number; y: number; to: number; left: boolean }
 
+/** How many villages are named on the sheet; the rest are a dot and a year, and all are in the list for a reader. */
+export const NAMED = 20;
+/** Those with the most to tell: the rarest names and the largest places, and each name once before any twice. */
+export function toName(villages: readonly Village[]): Set<Village> {
+  const rank = new Map<NameId, number>(RULES.map(([id, n]) => [id, n]));
+  const best = [...villages].sort((a, b) => rank.get(b.name)! - rank.get(a.name)! || b.homes - a.homes);
+  const seen = new Set<NameId>(), first = best.filter((v) => !seen.has(v.name) && seen.add(v.name));
+  return new Set([...first, ...best.filter((v) => !first.includes(v))].slice(0, NAMED));
+}
+
 /** Names down both margins, in the order of the valley, never on top of each other. */
 function labels(villages: readonly Village[]): Label[] {
   const all: Label[] = villages.map((v) => {
@@ -176,7 +186,14 @@ export function mapSvg(r: River, lang: Lang, fonts = ''): string {
   }
   out.push('</g>');
 
-  for (const l of labels(r.villages)) {
+  const named = toName(r.villages);
+  for (const v of r.villages) {
+    if (named.has(v)) continue;
+    const [x, y] = at(v.x, v.y);
+    out.push(`<circle cx="${f(x)}" cy="${f(y)}" r=".6" fill="${PAPER}" stroke="${INK}" stroke-width=".3"/>`);
+    text(x + 1, y + 0.7, 1.9, String(v.why.year), ` stroke="${PAPER}" stroke-width=".6" paint-order="stroke"`);
+  }
+  for (const l of labels(r.villages.filter((v) => named.has(v)))) {
     const edge = l.left ? MID - HALF * SCALE - 1 : MID + HALF * SCALE + 1, end = l.left ? edge - 1 : edge + 1, anchor = l.left ? ' text-anchor="end"' : '';
     out.push(`<path d="M${f(end)} ${f(l.to - 0.4)}H${f(edge)}L${f(l.x)} ${f(l.y)}" fill="none" stroke="${INK}" stroke-width=".12" opacity=".5"/>`);
     out.push(`<circle cx="${f(l.x)}" cy="${f(l.y)}" r="${f(0.55 + Math.min(27, l.v.homes) / 40)}" fill="${PAPER}" stroke="${INK}" stroke-width=".35"/>`);

@@ -243,8 +243,10 @@ function show(text: string, until: number) {
 }
 
 /** A small answer from the land when your lean has settled which side of a hill you will take. */
-let settled = '';
+let settled: string | null = null;
 function answered() {
+  // A choice made before this page was opened has had its answer.
+  if (settled === null) settled = river.chosen ? `${river.chosen.x} ${river.chosen.side}` : '';
   const c = river.chosen;
   if (!c) return;
   const key = `${c.x} ${c.side}`;
@@ -572,7 +574,9 @@ function frame(now: number) {
   }
   if (ending && !reading) {
     // The lamps and the tune keep the same time, by the sound's own clock where there is one.
-    ending.time = audio && ending.from !== null && !q.has('fast') ? audio.currentTime - ending.from : ending.time + dt * (q.has('fast') ? fast : 1);
+    // A browser may refuse to sound at all: its clock stands, and the lamps must not wait for it for ever.
+    const sounds = audio && (audio.state === 'running' || document.hidden || pause.open);
+    ending.time = sounds && ending.from !== null && !q.has('fast') ? audio!.currentTime - ending.from : ending.time + dt * (q.has('fast') ? fast : 1);
     view.lampTime = ending.time;
     if (!ending.offered && ending.time > ending.whole) {
       ending.offered = true;

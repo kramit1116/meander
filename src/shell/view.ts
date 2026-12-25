@@ -19,6 +19,42 @@ const TREES = 9000, HUTS = 1600, STRIP = 48, GLINTS = 260, BOULDERS = 260, PEBBL
 const crags = (n: (x: number, y: number) => number, x: number, y: number, z: number) =>
   T.MathUtils.smoothstep(n(x / 34, y / 22) * 0.65 + n(x / 11, y / 9) * 0.35, 0.52, 0.68) * 0.85 * T.MathUtils.smoothstep(z, 240, 320);
 
+/**
+ * Each country has its own ground and air, so that the long middle is not one green: red rock in the gorge, deep
+ * woods in the hills, ripening gold on the plain, pale salt ground at the mouth.
+ */
+const COUNTRIES: [upTo: number, ground: RGB, air: T.Color, share: number][] = [
+  [0.12, SNOW, new T.Color('#cfd6d6'), 0],
+  [0.27, hex('#9c6a52'), new T.Color('#c6c2b8'), 0.55],
+  [0.48, hex('#3f6b4c'), new T.Color('#b9ccc0'), 0.55],
+  [0.82, hex('#b7a44e'), new T.Color('#dbd2ab'), 0.5],
+  [1, hex('#cdc7a6'), new T.Color('#c3d6dc'), 0.6],
+];
+/** The country at `u` of the way down, blended with the next near their border. */
+function country(u: number): { ground: RGB; share: number; air: T.Color } {
+  let i = COUNTRIES.findIndex((c) => u < c[0]);
+  if (i < 0) i = COUNTRIES.length - 1;
+  const [to, ground, air, share] = COUNTRIES[i]!, next = COUNTRIES[i + 1];
+  if (!next) return { ground, share, air };
+  const t = T.MathUtils.smoothstep(u, to - 0.05, to);
+  return { ground: mix(ground, next[1], t), share: share + (next[3] - share) * t, air: air.clone().lerp(next[2], t) };
+}
+
+/** The sides of the valley go over into mist, so that the world has no cut edge however wide the screen. */
+function misted<M extends T.Material>(m: M): M {
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = `varying float across;\n${s.vertexShader}`.replace('#include <fog_vertex>', `#include <fog_vertex>
+      vec4 spot = vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+      spot = instanceMatrix * spot;
+      #endif
+      across = abs((modelMatrix * spot).z);`);
+    s.fragmentShader = `varying float across;\n${s.fragmentShader}`.replace('#include <fog_fragment>', `#include <fog_fragment>
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(${(W / 2 - 170).toFixed(1)}, ${(W / 2 - 8).toFixed(1)}, across));`);
+  };
+  return m;
+}
+
 /** Stones and last year's grass showing through thin snow, in small patches. */
 const stones = (n: (x: number, y: number) => number, x: number, y: number, z: number, c: RGB): RGB => {
   const thin = T.MathUtils.smoothstep(z, 240, 330) * T.MathUtils.smoothstep(n(x / 13, y / 9) * 0.7 + n(x / 4, y / 4) * 0.3, 0.56, 0.7);
@@ -41,13 +77,14 @@ export class View {
   private readonly hemi = new T.HemisphereLight('#dfe8ea', '#8a7f66', 1.5);
   private readonly sky = SKY[0].clone();
   private readonly waterSkin = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
-  private readonly seaSkin = new T.MeshBasicMaterial({ color: WATER[0] });
+  private readonly seaSkin = misted(new T.MeshBasicMaterial({ color: WATER[0] }));
   private readonly lampSkin: T.ShaderMaterial;
   private readonly lamps: T.Points;
   private dusk = 0;
   private readonly rain: T.LineSegments;
   private readonly bridges: T.InstancedMesh;
   private readonly walker = new T.Group();
+  private readonly lantern = new T.Mesh(new T.IcosahedronGeometry(1.8, 1), new T.MeshBasicMaterial({ color: '#ffc163' }));
   private readonly wall: T.InstancedMesh;
   private season: Light = light(0);
   private readonly fish: T.Points;
@@ -60,7 +97,7 @@ export class View {
   private readonly kites: T.InstancedMesh;
   private clock = 0;
   private readonly glints: T.LineSegments;
-  private readonly beyond = new T.Mesh(new T.BufferGeometry(), new T.MeshLambertMaterial({ vertexColors: true }));
+  private readonly beyond = new T.Mesh(new T.BufferGeometry(), misted(new T.MeshLambertMaterial({ vertexColors: true })));
   private beyondOf = -1;
   private readonly boulders = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), new T.MeshLambertMaterial({ color: '#6f7571', flatShading: true }), BOULDERS + PEBBLES);
   /** Melt water coming down to where you begin. */
@@ -90,7 +127,7 @@ export class View {
     this.scene.fog = new T.Fog(this.sky.getHex(), 1400, 5200);
     this.sun.position.set(-0.4, 0.55, -0.7);
     this.scene.add(this.sun, this.hemi);
-    const skin = new T.MeshLambertMaterial({ vertexColors: true }), ground = new T.Group();
+    const skin = misted(new T.MeshLambertMaterial({ vertexColors: true })), ground = new T.Group();
     for (let from = 0; from < NX - 1; from += STRIP) {
       // Each strip shares its last row with the next, and both work it out from the same heights.
       const to = Math.min(NX - 1, from + STRIP), rows = to - from + 1, geo = new T.BufferGeometry();
@@ -115,7 +152,7 @@ export class View {
     sea.position.set(L + 4440, -0.6, 0);
     this.huts = new T.InstancedMesh(new T.ConeGeometry(1, 1, 4).rotateY(Math.PI / 4), new T.MeshLambertMaterial({ color: '#a8603f' }), HUTS);
     // A tree is one round dab.
-    this.trees = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), new T.MeshLambertMaterial({ color: '#4f6e45', flatShading: true }), TREES);
+    this.trees = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), misted(new T.MeshLambertMaterial({ color: '#4f6e45', flatShading: true })), TREES);
     this.huts.frustumCulled = this.trees.frustumCulled = false;
     this.lampSkin = new T.ShaderMaterial({
       uniforms: { time: { value: -1 }, night: { value: 0 }, size: { value: 1 } },
@@ -138,7 +175,9 @@ export class View {
     body.position.y = 3.5;
     head.position.y = 8;
     bundle.position.set(-1.8, 6.5, 0);
-    this.walker.add(body, head, bundle);
+    this.lantern.position.set(-3, 9.5, 2.5);
+    this.lantern.visible = false;
+    this.walker.add(body, head, bundle, this.lantern);
     this.walker.visible = false;
     const drops = new Float32Array(700 * 6), g = rng(11);
     for (let i = 0; i < 700; i++) {
@@ -325,24 +364,32 @@ export class View {
   private paintStrip(r: River, { from, to, geo }: (typeof this.strips)[number]) {
     const attr = (name: string) => geo.attributes[name] as T.BufferAttribute;
     const pos = attr('position').array, col = attr('color').array, norm = attr('normal').array, base = r.land.height, g = r.g, fields = this.fieldsNow;
+    // How deep the water has cut at a point; taken with its neighbours, so that rock does not come in teeth.
+    const cut = (k: number) => Math.max(0, base[k]! - g[k]!);
     for (let i = from; i <= to; i++) {
       for (let j = 0; j < NY; j++) {
         const k = i * NY + j, at = (k - from * NY) * 3, x = i * C, z = g[k]!, u = Math.min(x / L, 1);
         pos[at] = x;
         pos[at + 1] = z;
         pos[at + 2] = j * C - W / 2;
-        const nx = g[i ? k - NY : k]! - g[i < NX - 1 ? k + NY : k]!, nz = g[j ? k - 1 : k]! - g[j < NY - 1 ? k + 1 : k]!, m = Math.hypot(nx, 2 * C, nz);
+        const up = i > 1 ? k - 2 * NY : k, down = i < NX - 2 ? k + 2 * NY : k, left = j > 1 ? k - 2 : k, right = j < NY - 2 ? k + 2 : k;
+        const nx = g[up]! - g[down]!, nz = g[left]! - g[right]!, m = Math.hypot(nx, 4 * C, nz);
         norm[at] = nx / m;
-        norm[at + 1] = (2 * C) / m;
+        norm[at + 1] = (4 * C) / m;
         norm[at + 2] = nz / m;
         let c = mix(GREEN, DRY, T.MathUtils.clamp((z - (longways(u) + 14)) / 45, 0, 1));
+        const here = country(u);
+        c = mix(c, here.ground, here.share);
         c = mix(c, ROCK, T.MathUtils.clamp((z - 190) / 90, 0, 1));
         c = mix(c, SNOW, T.MathUtils.clamp((z - 330) / 50, 0, 0.95));
         if (z > 240) c = mix(c, ROCK, crags(this.grain, x, j * C - W / 2, z));
         if (z > 240) c = stones(this.grain, x, j * C - W / 2, z, c);
         const born = r.course[k]!;
         if (born >= 0) c = mix(SILT, mix(DYES[Math.floor(born / 420) % 7]!, c, 0.22), T.MathUtils.clamp((r.t - born) / 60, 0, 1));
-        else if (base[k]! - z > 1.5 && z > 60) c = mix(c, ROCK, 0.5);
+        else if (z > 60) {
+          const deep = (2 * cut(k) + cut(i ? k - NY : k) + cut(i < NX - 1 ? k + NY : k) + cut(j ? k - 1 : k) + cut(j < NY - 1 ? k + 1 : k)) / 6;
+          c = mix(c, ROCK, 0.5 * T.MathUtils.smoothstep(deep, 0.3, 4));
+        }
         const f = fields.get(k);
         if (f) c = mix(c, f, 0.78);
         // Faint contour lines, so that the shape of the land can be read.
@@ -680,7 +727,7 @@ export class View {
     const gone = this.dusk, dim = (1 - this.season.bright) * (1 - gone), warm = this.season.warm * (1 - gone);
     this.drowsed += (this.drowsy - this.drowsed) * Math.min(1, dt * (this.drowsy ? 0.15 : 1.5));
     const night = Math.max(gone, dim * 0.75, this.drowsed * 0.9);
-    this.sky.copy(SKY[0]).lerp(new T.Color('#e6b98a'), warm * 0.45).lerp(SKY[1], night);
+    this.sky.copy(country(h.x / L).air).lerp(new T.Color('#e6b98a'), warm * 0.45).lerp(SKY[1], night);
     (this.scene.fog as T.Fog).color.copy(this.sky);
     this.waterSkin.color.copy(WATER[0]).lerp(new T.Color('#f2d9b8'), warm * 0.7).lerp(WATER[1], night);
     this.seaSkin.color.copy(this.waterSkin.color);
@@ -691,9 +738,16 @@ export class View {
     const hour = this.season.lamps * (1 - gone);
     this.lampSkin.uniforms['night']!.value = Math.max(gone, hour * 0.9);
     this.lampSkin.uniforms['time']!.value = this.evening ? this.lampTime : hour ? 1e9 : -1;
-    const at = r.walkerAt();
+    let at = r.walkerAt();
+    // Every third year, at the hour of the lamps, they have caught you up: just behind the front, on your bank.
+    const beside = !!at && this.evening === 0 && Math.floor(r.year) % 3 === 0 && this.season.lamps > 0.05 && r.nodes.length > 20;
+    if (beside) {
+      const a = r.nodes[r.nodes.length - 9]!, b = r.nodes[r.nodes.length - 8]!, m = Math.hypot(b.x - a.x, b.y - a.y) || 1, off = a.w * 0.5 + 9;
+      at = { x: a.x - ((b.y - a.y) / m) * off, y: a.y + ((b.x - a.x) / m) * off };
+    }
+    this.lantern.visible = beside;
     this.walker.visible = !!at;
-    this.walker.scale.setScalar(r.walker && r.year > r.walker.since + 8 ? 1.4 : 1);
+    this.walker.scale.setScalar((r.walker && r.year > r.walker.since + 8 ? 1.4 : 1) * (beside ? 1.6 : 1));
     if (at) this.walker.position.set(at.x, sample(r.g, at.x, at.y), at.y);
     // Rain falls round wherever you are looking.
     this.clock += dt;
