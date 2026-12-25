@@ -130,7 +130,7 @@ One rule for every picture: **by day the river is the lightest thing, by night t
 - **Type:** *Yatra One* is too loud for this. Use **Gotu** (OFL, Devanagari and Latin) for names on the map and the few words; both are on `@fontsource`, and **Martel** is the way out if Gotu fails. The names are lettered along the river's own line on the map.
 - Words on the screen while you play: none, except the first two hints and a new name, which stands beside its village for four seconds.
 
-**The map** is an SVG and a PNG, A4 and A3 across: dyed beds, hill strokes that run downhill, lakes, villages, names, reasons, the sandal, and the seed as a short line of words at the edge. Print it from the browser, or save it. It must look good in grey too: people print in grey.
+**The map** is an SVG and a PNG, an A4 sheet standing upright (it scales to A3), the valley running down the page with the names in both margins: dyed beds, hill strokes that run downhill, lakes, villages, names, reasons, the sandal, and the seed as a short line of words at the edge. Print it from the browser, or save it. It must look good in grey too: people print in grey.
 
 ## Sound
 

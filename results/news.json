@@ -4,7 +4,7 @@
   {
    "seed": 1,
    "habit": "nothing",
-   "minutes": 39.3,
+   "minutes": 39.2,
    "longestQuietMinutes": 2,
    "quietFromMinute": 18,
    "news": [
@@ -65,31 +65,39 @@
      "minute": 18
     },
     {
+     "kind": "dam",
+     "minute": 23
+    },
+    {
      "kind": "bend",
-     "minute": 25
+     "minute": 25.2
     },
     {
      "kind": "gulls",
      "minute": 27.4
     },
     {
+     "kind": "gate",
+     "minute": 30
+    },
+    {
      "kind": "lake",
-     "minute": 33.9
+     "minute": 38.3
     },
     {
      "kind": "birds",
-     "minute": 33.9
+     "minute": 38.3
     },
     {
      "kind": "sea",
-     "minute": 39.3
+     "minute": 39.2
     }
    ]
   },
   {
    "seed": 2,
    "habit": "left",
-   "minutes": 36.7,
+   "minutes": 36.8,
    "longestQuietMinutes": 2.2,
    "quietFromMinute": 8.8,
    "news": [
@@ -150,23 +158,43 @@
      "minute": 17.8
     },
     {
+     "kind": "dam",
+     "minute": 24
+    },
+    {
      "kind": "gulls",
      "minute": 25.9
     },
     {
      "kind": "bend",
-     "minute": 28.9
+     "minute": 30.1
+    },
+    {
+     "kind": "gate",
+     "minute": 31
+    },
+    {
+     "kind": "arm",
+     "minute": 31.3
+    },
+    {
+     "kind": "lake",
+     "minute": 36.7
+    },
+    {
+     "kind": "birds",
+     "minute": 36.7
     },
     {
      "kind": "sea",
-     "minute": 36.7
+     "minute": 36.8
     }
    ]
   },
   {
    "seed": 3,
    "habit": "right",
-   "minutes": 34.6,
+   "minutes": 34.5,
    "longestQuietMinutes": 1.3,
    "quietFromMinute": 0.9,
    "news": [
@@ -235,17 +263,29 @@
      "minute": 24.2
     },
     {
+     "kind": "dam",
+     "minute": 25
+    },
+    {
+     "kind": "arm",
+     "minute": 29.3
+    },
+    {
+     "kind": "gate",
+     "minute": 32
+    },
+    {
      "kind": "sea",
-     "minute": 34.6
+     "minute": 34.5
     }
    ]
   },
   {
    "seed": 4,
    "habit": "swing",
-   "minutes": 48.4,
-   "longestQuietMinutes": 3,
-   "quietFromMinute": 25,
+   "minutes": 48.1,
+   "longestQuietMinutes": 2.2,
+   "quietFromMinute": 8.8,
    "news": [
     {
      "kind": "moss",
@@ -304,28 +344,36 @@
      "minute": 17.8
     },
     {
+     "kind": "dam",
+     "minute": 26
+    },
+    {
      "kind": "bend",
-     "minute": 29.8
+     "minute": 30.1
+    },
+    {
+     "kind": "gate",
+     "minute": 33
     },
     {
      "kind": "gulls",
-     "minute": 36.4
+     "minute": 36.2
     },
     {
      "kind": "lake",
-     "minute": 39.9
+     "minute": 46.8
     },
     {
      "kind": "birds",
-     "minute": 39.9
+     "minute": 46.8
     },
     {
      "kind": "joined",
-     "minute": 41.3
+     "minute": 47.6
     },
     {
      "kind": "sea",
-     "minute": 48.4
+     "minute": 48.1
     }
    ]
   },
@@ -393,20 +441,32 @@
      "minute": 17.8
     },
     {
-     "kind": "bend",
-     "minute": 27.3
+     "kind": "dam",
+     "minute": 22
+    },
+    {
+     "kind": "gate",
+     "minute": 29
     },
     {
      "kind": "gulls",
      "minute": 29.3
     },
     {
+     "kind": "bend",
+     "minute": 29.6
+    },
+    {
+     "kind": "arm",
+     "minute": 38.8
+    },
+    {
      "kind": "lake",
-     "minute": 32.4
+     "minute": 40.1
     },
     {
      "kind": "birds",
-     "minute": 32.4
+     "minute": 40.1
     },
     {
      "kind": "sea",
@@ -486,16 +546,20 @@
      "minute": 21.1
     },
     {
+     "kind": "dam",
+     "minute": 23
+    },
+    {
+     "kind": "broke",
+     "minute": 23.6
+    },
+    {
      "kind": "gulls",
      "minute": 25.6
     },
     {
-     "kind": "lake",
-     "minute": 34.1
-    },
-    {
-     "kind": "birds",
-     "minute": 34.1
+     "kind": "arm",
+     "minute": 31.2
     },
     {
      "kind": "sea",
@@ -506,7 +570,7 @@
   {
    "seed": 7,
    "habit": "nothing",
-   "minutes": 43.5,
+   "minutes": 43.4,
    "longestQuietMinutes": 2.2,
    "quietFromMinute": 8.8,
    "news": [
@@ -571,31 +635,35 @@
      "minute": 20.6
     },
     {
+     "kind": "dam",
+     "minute": 24
+    },
+    {
      "kind": "gulls",
      "minute": 29.9
     },
     {
+     "kind": "gate",
+     "minute": 31
+    },
+    {
      "kind": "lake",
-     "minute": 32.7
+     "minute": 33.7
     },
     {
      "kind": "birds",
-     "minute": 32.7
-    },
-    {
-     "kind": "joined",
-     "minute": 41.6
+     "minute": 33.7
     },
     {
      "kind": "sea",
-     "minute": 43.5
+     "minute": 43.4
     }
    ]
   },
   {
    "seed": 8,
    "habit": "left",
-   "minutes": 36.1,
+   "minutes": 35.9,
    "longestQuietMinutes": 2.2,
    "quietFromMinute": 8.8,
    "news": [
@@ -656,6 +724,10 @@
      "minute": 20
     },
     {
+     "kind": "dam",
+     "minute": 25
+    },
+    {
      "kind": "gulls",
      "minute": 25.5
     },
@@ -664,16 +736,24 @@
      "minute": 26.7
     },
     {
+     "kind": "arm",
+     "minute": 30.7
+    },
+    {
+     "kind": "gate",
+     "minute": 32
+    },
+    {
      "kind": "lake",
-     "minute": 34.4
+     "minute": 35.4
     },
     {
      "kind": "birds",
-     "minute": 34.4
+     "minute": 35.4
     },
     {
      "kind": "sea",
-     "minute": 36.1
+     "minute": 35.9
     }
    ]
   },
@@ -757,6 +837,18 @@
      "minute": 25.8
     },
     {
+     "kind": "dam",
+     "minute": 26
+    },
+    {
+     "kind": "arm",
+     "minute": 31.3
+    },
+    {
+     "kind": "gate",
+     "minute": 33
+    },
+    {
      "kind": "sea",
      "minute": 37
     }
@@ -765,7 +857,7 @@
   {
    "seed": 10,
    "habit": "swing",
-   "minutes": 50.6,
+   "minutes": 50.5,
    "longestQuietMinutes": 2,
    "quietFromMinute": 6,
    "news": [
@@ -826,28 +918,36 @@
      "minute": 17.8
     },
     {
+     "kind": "dam",
+     "minute": 22
+    },
+    {
      "kind": "bend",
-     "minute": 24
+     "minute": 23.9
+    },
+    {
+     "kind": "gate",
+     "minute": 29
     },
     {
      "kind": "gulls",
-     "minute": 35.4
+     "minute": 35.7
     },
     {
      "kind": "lake",
-     "minute": 42.1
+     "minute": 37.3
     },
     {
      "kind": "birds",
-     "minute": 42.1
+     "minute": 37.3
     },
     {
      "kind": "joined",
-     "minute": 50.1
+     "minute": 43.9
     },
     {
      "kind": "sea",
-     "minute": 50.6
+     "minute": 50.5
     }
    ]
   }

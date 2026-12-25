@@ -1,0 +1,35 @@
+{
+ "what": "node tools/print.mjs",
+ "rows": [
+  {
+   "seed": 2,
+   "habit": "right",
+   "lang": "en",
+   "printedPages": 1,
+   "words": 105,
+   "overlapping": 0,
+   "outside": 0,
+   "errors": []
+  },
+  {
+   "seed": 5,
+   "habit": "rush",
+   "lang": "hi",
+   "printedPages": 1,
+   "words": 81,
+   "overlapping": 0,
+   "outside": 0,
+   "errors": []
+  },
+  {
+   "seed": 6,
+   "habit": "nothing",
+   "lang": "en",
+   "printedPages": 1,
+   "words": 105,
+   "overlapping": 0,
+   "outside": 0,
+   "errors": []
+  }
+ ]
+}
