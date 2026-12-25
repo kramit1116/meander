@@ -45,3 +45,9 @@ Polish done (2026-12-25): the look of the first minute, Experience 1-9, small fi
 with many rivers. Looked at in screenshots on a phone and a wide screen; `pictures`, `print`, `kept` and `offline` were
 run again. `tools/print.mjs` now measures the river's name letter by letter. Not looked at: the Windows window since
 these changes (it shows the same page), and the sound of the flock's notes. Next: final.
+
+Final round 1 answered (2026-12-25). 1 the melt threads run on into the river, which starts narrow and in their colour;
+2 `core/shore.ts` draws every mouth on into the sea, tested on forty lands (`tests/shore.test.ts`, about two minutes);
+3 old lakes thin to points; 4 the ribbon is never wider than its bend; 5 the last line has its own row on a narrow
+phone; 6 slopes for the light are taken over a wider patch. Looked at in screenshots on lands 2, 4, 7, 9, 11, 21 and 33.
+The Windows window has not been looked at since. Next: final.
