@@ -11,6 +11,11 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 #say { position: fixed; left: 1rem; top: calc(0.75rem + env(safe-area-inset-top)); margin: 0; padding: 0.125rem 0.75rem; background: rgb(239 230 207 / 0.85); border-radius: 999px; pointer-events: none; }
 #say { max-width: calc(100vw - 13rem); border-radius: 1.25rem; }
 #say:empty { display: none; }
+/* At the sea the line is longer and the button beside it wider: it has the row below to itself. */
+@media (max-width: 30rem) {
+  .ended #say { top: calc(4.6rem + env(safe-area-inset-top)); max-width: calc(100vw - 2rem); }
+  .ended #news { top: calc(7.6rem + env(safe-area-inset-top)); }
+}
 #menu { position: fixed; left: 1rem; bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
 #home { position: fixed; right: 1rem; bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
 #pause { width: min(22rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); border: 0; border-radius: 1rem; padding: 1.25rem; background: var(--paper); color: var(--ink); }

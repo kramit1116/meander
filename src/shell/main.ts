@@ -113,6 +113,7 @@ function reachTheSea() {
   view.lookingBack = true;
   view.evening = 1;
   view.paint(river, ending.lamps);
+  document.body.classList.add('ended');
   sound?.waters(0, 0.4, 0.3);
   if (sound && audio) {
     ending.from = audio.currentTime + 5;
