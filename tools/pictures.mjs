@@ -13,37 +13,45 @@ const browser = await chromium.launch();
 const SIZES = [[390, 780], [820, 1100], [1440, 810]];
 const HABITS = ['nothing', 'left', 'right', 'swing', 'rest', 'rush', 'left', 'swing'];
 
-/** Reads the picture's pixels back, buttons and words left out. */
+/**
+ * Reads the picture's pixels back, buttons and words left out. The river's share of the lightest: of the two in
+ * a thousand lightest pixels, how many grow darker when the water is taken out of the same picture.
+ */
 async function read(page) {
-  const png = (await page.screenshot()).toString('base64');
-  return page.evaluate(async (data) => {
-    const img = new Image();
-    img.src = `data:image/png;base64,${data}`;
-    await img.decode();
-    const c = new OffscreenCanvas(img.width, img.height), x = c.getContext('2d');
-    x.drawImage(img, 0, 0);
-    const d = x.getImageData(0, 70, img.width, img.height - 140).data;
-    const light = [], warm = [];
-    for (let i = 0; i < d.length; i += 4) {
-      const r = d[i], g = d[i + 1], b = d[i + 2];
-      light.push(0.2126 * r + 0.7152 * g + 0.0722 * b);
-      warm.push([r - b, r, g, b]);
-    }
-    const sorted = [...light].sort((a, b) => a - b);
-    const top = sorted[Math.floor(sorted.length * 0.998)];
-    // Among the lightest two in a thousand: how much is the colour of water (cool and pale)?
+  const shot = async () => (await page.screenshot()).toString('base64');
+  const png = await shot();
+  await page.evaluate(() => document.body.classList.add('nowater'));
+  await page.waitForTimeout(600);
+  const dry = await shot();
+  await page.evaluate(() => document.body.classList.remove('nowater'));
+  await page.waitForTimeout(600);
+  return page.evaluate(async ([wet, without]) => {
+    const pixels = async (data) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${data}`;
+      await img.decode();
+      const x = new OffscreenCanvas(img.width, img.height).getContext('2d');
+      x.drawImage(img, 0, 0);
+      return x.getImageData(0, 70, img.width, img.height - 140).data;
+    };
+    const d = await pixels(wet), e = await pixels(without);
+    const lum = (a, i) => 0.2126 * a[i] + 0.7152 * a[i + 1] + 0.0722 * a[i + 2];
+    const light = [];
+    for (let i = 0; i < d.length; i += 4) light.push(lum(d, i));
+    const top = [...light].sort((a, b) => a - b)[Math.floor(light.length * 0.998)];
     let lightest = 0, water = 0;
-    for (let i = 0; i < light.length; i++) {
-      if (light[i] < top) continue;
-      const [, r, g, b] = warm[i];
+    for (let k = 0; k < light.length; k++) {
+      if (light[k] < top) continue;
       lightest++;
-      if (g >= r && b >= r) water++;
+      if (light[k] - lum(e, k * 4) > 8) water++;
     }
     // And among the two hundred warmest: how many are a lamp's colour?
+    const warm = [];
+    for (let i = 0; i < d.length; i += 4) warm.push([d[i] - d[i + 2], d[i], d[i + 1], d[i + 2]]);
     const warmest = warm.sort((a, b) => b[0] - a[0]).slice(0, 200);
     const lampLike = warmest.filter(([, r, g, b]) => r > 180 && g > 100 && b < 140).length;
     return { water: water / lightest, lamps: lampLike / warmest.length };
-  }, png);
+  }, [png, dry]);
 }
 
 const rows = [];

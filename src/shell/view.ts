@@ -564,6 +564,8 @@ export class View {
     this.aim.lerp(a, k);
     this.cam.position.copy(this.eye);
     this.cam.lookAt(this.aim);
+    // So that a measure can tell how much of a picture's light is the river's.
+    this.water.visible = this.glints.visible = !document.body.classList.contains('nowater');
     this.ren.render(this.scene, this.cam);
   }
 }

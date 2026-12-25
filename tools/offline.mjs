@@ -3,6 +3,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
+/* global navigator -- inside page.evaluate */
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const server = await preview({ preview: { port: 4187 }, logLevel: 'silent' });
