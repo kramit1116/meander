@@ -106,7 +106,7 @@ export class River {
     const p = this.year % 1;
     return 0.45 + 0.35 * smooth(0, 0.12, p) * (1 - smooth(0.2, 0.35, p)) + 1.7 * smooth(0.45, 0.55, p) * (1 - smooth(0.7, 0.85, p));
   }
-  depth(o: Node) { return 0.7 + 0.11 * o.w; }
+  depth(o: { w: number }) { return 0.7 + 0.11 * o.w; }
 
   step(): void {
     this.ticks++;
@@ -419,7 +419,9 @@ export class River {
   private stamp() {
     const stamp = ++this.stamps, { g, chan, bank: B } = this, all = stamp === 1;
     let n = 0;
-    for (const o of this.nodes) {
+    // The mouths cut their beds as the river cuts its own; without that they would run into the hills and be lost.
+    const mouths = this.arms.flatMap((a) => a.pts.map((p): Pick<Node, 'x' | 'y' | 'b' | 'w'> => p));
+    for (const o of [...this.nodes, ...mouths]) {
       const h = o.w / 2, D = this.depth(o), bank = o.b + D, u = clamp(o.x / L, 0, 1), fall = 0.95 - 0.72 * smooth(0.1, 0.6, u);
       const wide = all || (n++ + stamp) % 5 === 0 || n > this.nodes.length - 6, R = h + (wide ? 34 : 1);
       const i0 = Math.max(0, Math.ceil((o.x - R) / C)), i1 = Math.min(NX - 1, Math.floor((o.x + R) / C));
@@ -567,8 +569,10 @@ export class River {
       if (!a.atSea) {
         const before = a.pts[a.pts.length - 2], turn = a.side * (0.55 + 0.4 * Math.sin((tip.x + tip.y) / 45));
         // As fast down the valley as you are, so that every mouth is open when you arrive.
-        const x = tip.x + 1.5 * dt, y = clamp(tip.y + Math.tan(turn) * dt, -345, 345);
-        const next = { x, y, b: Math.max(bottom(x), tip.b - 0.01 * dt), w: Math.max(5, h.w * 0.55) };
+        // Once you have reached the sea, a mouth still on its way runs on to it before the evening.
+        const haste = this.atSea ? 40 : 1;
+        const x = tip.x + 1.5 * haste * dt, y = clamp(tip.y + Math.tan(turn) * haste * dt, -345, 345);
+        const next = { x, y, b: Math.max(bottom(x), tip.b - 0.01 * haste * dt), w: Math.max(5, h.w * 0.55) };
         // The last point is the moving tip; a new one is left every few paces.
         if (before && Math.hypot(tip.x - before.x, tip.y - before.y) < DS) a.pts[a.pts.length - 1] = next;
         else a.pts.push(next);

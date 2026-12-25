@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { HABITS, play } from '../src/core/habits.ts';
 import { advance, newGame, replay } from '../src/core/replay.ts';
 import { River, YEAR } from '../src/core/river.ts';
+import { SEA_X, sample } from '../src/core/land.ts';
 import { handOf, keyZone, zoneAt } from '../src/shell/hand.ts';
 
 const shape = (r: River) => r.nodes.map((o) => `${o.x},${o.y},${o.b},${o.V}`).join(';') + r.villages.map((v) => `${v.x},${v.homes}`).join(';');
@@ -71,4 +72,26 @@ describe('the hand', () => {
     expect(handOf(['left', 'right'])).toEqual({ lean: 0, pace: 0 });
     expect([keyZone('a'), keyZone('D'), keyZone('ArrowDown'), keyZone('x')]).toEqual(['left', 'right', 'rest', undefined]);
   });
+});
+
+describe('the mouths of the river (review 6)', () => {
+  it('lie in their own beds all the way, and end in the sea', () => {
+    let mouths = 0;
+    for (const seed of [7, 3, 11, 19]) {
+      for (const habit of ['rush', 'swing']) {
+        const r = new River(seed);
+        while (r.t < 5400 && !(r.atSea && r.t > r.seaTime + 8)) {
+          r.hand = HABITS[habit]!(r.t);
+          r.step();
+        }
+        for (const arm of r.arms) {
+          mouths++;
+          expect(arm.pts[arm.pts.length - 1]!.x, `land ${seed}, ${habit}`).toBeGreaterThan(SEA_X + 25);
+          // The water is drawn 2.4 above the bed: nothing of the ground may stand over it.
+          for (const p of arm.pts) expect(sample(r.g, p.x, p.y), `land ${seed}, ${habit}, at ${p.x.toFixed(0)}`).toBeLessThan(p.b + 2.4);
+        }
+      }
+    }
+    expect(mouths).toBeGreaterThan(3);
+  }, 120_000);
 });
