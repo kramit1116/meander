@@ -374,7 +374,14 @@ let last = performance.now(), owed = 0, sinceKept = 0;
 // ?measure shows what a picture costs on this device.
 const measure = q.has('measure') ? document.body.appendChild(Object.assign(document.createElement('pre'), { id: 'measure' })) : null;
 const times: number[] = [];
+let slow = 0;
 function measured(ms: number) {
+  // Three seconds or so of late pictures, and the picture gets a little coarser. A pause in another tab is not one.
+  if (ms < 250) slow = ms > 24 ? slow + 1 : Math.max(0, slow - 1);
+  if (slow > 90) {
+    slow = 0;
+    view.coarser();
+  }
   if (!measure) return;
   times.push(ms);
   if (times.length < 120) return;

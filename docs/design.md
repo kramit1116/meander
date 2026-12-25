@@ -15,11 +15,12 @@ So: nothing to read before the first drop runs, nothing that can fail, nothing t
 You have reached the sea. The view turns round, slowly, by itself. It is evening. Behind you stands the snow where you began, very small, and from there to here runs one bright line, and it is you. Then the lamps are lit, from the snow down to the shore, village after village, in the order in which they came to you. Under it plays a
 tune you have never heard and somehow know: your own bends, played from the spring to the sea.
 
-![The look back, from the prototype: snow, one bright line in great bends, lamps on both banks](pictures/look-back.jpg)
+![The end: evening, one bright line in great bends from the snow to the sea, lamps on both banks](pictures/the-sea.jpg)
 
-That picture is not a drawing. A bot that liked to lean right made that valley. Below, **the same land**, and a bot that liked to lean left. The hill in the middle is the same hill.
+That picture is not a drawing. A bot that liked to lean right made that valley. Another hand on the same land makes
+another one.
 
-![The same valley by day with another hand: the river keeps to the other wall, old loops lie as lakes by the hill](pictures/other-hand.jpg)
+![The same kind of valley by day](pictures/by-day.jpg)
 
 ## Three ideas that carry everything
 
@@ -70,7 +71,7 @@ People float lamps, and leave you the first handful of a harvest. That is all we
 
 ## What the prototype showed
 
-`prototype/`: the simulation, a rough picture of it, and bots with six habits. No person has tried it.
+A prototype (since removed): the simulation, a rough picture of it, and bots with six habits. No person has tried it.
 
 | Six lands, middle values | nothing | leans left | leans right | swings | rests | rushes |
 |---|---|---|---|---|---|---|
@@ -100,7 +101,7 @@ People float lamps, and leave you the first handful of a harvest. That is all we
 - **Every slope must be made for the end.** The first valley was one long ramp, and there were no bends at all. It is now steep above and nearly flat for the second half, so it also reads as one picture from the sea.
 - Known faults to mend: a river that crosses an old lake must take its water in (now they are drawn over each other); the tail of the river at the shore curls; old cliffs show the steps of the 4-pace grid.
 
-![The map from the prototype: the dyed beds of each seven years, two old lakes, villages as red dots](pictures/map.jpg)
+![The finished map: dyed beds, three mouths, every village with its name](pictures/the-map.jpg)
 
 ## What milestone 1 changed
 
@@ -145,7 +146,7 @@ All made in code, in the page. **The river's line is the tune.** Where you are a
 - TypeScript, Vite, three.js. An installable page that works offline. `src/core/` has no screen: land, water, bends, people, names, tune; the same seed and the same leans give the same river (fixed step of 0.1 s, own random numbers, no `Date`, no `Math.random`). Saving is **the seed and the list of leans** and also a snapshot, every 20 seconds and whenever the page is hidden.
 - **The seed** is three plain words in the player's language ("slow goat morning"), in the link `#…` and on the map. The link gives the same *land*, not the same river: "This is the land. Yours will be another river."
 - **The ledgers.** Water: in = in the bed + over the banks + in lakes + to the air + into dry ground + to the sea, error at most 1 in 1,000,000. Silt: the same, including what the banks and the front give, which the prototype leaves out; at most 1 in 1,000. Both to `results/`.
-- **For 60 pictures a second:** heights and dyes as two textures, normals worked out on the graphics card, only changed rows sent (the prototype rebuilds everything on the processor twice a second: too dear); trees and houses instanced; the simulation in a worker; pixel ratio falls by itself if frames get long. No shadow map: hills shade by their slope.
+- **For 60 pictures a second:** the ground is repainted a strip at a time, water, houses and trees in their turn; trees and houses are instanced; pixel ratio falls by itself if pictures come late. The simulation is cheap enough to stay on the main thread. No shadow map: hills shade by their slope.
 - **Windows:** the small Rust `tao` and `wry` window that other-laws uses, with the page inside. Look there before writing it again.
 - Hindi and English in one strings file. A test lists every possible name for the river and compares it with a list of real rivers (Natural Earth's rivers, public domain, through npm or GitHub).
 

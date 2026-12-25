@@ -501,6 +501,15 @@ export class View {
     at.needsUpdate = true;
   }
 
+  /** Fewer dots on the screen, for a device that cannot keep up. */
+  coarser() {
+    const now = this.ren.getPixelRatio();
+    if (now <= 1) return;
+    this.ren.setPixelRatio(Math.max(1, now - 0.25));
+    const size = this.ren.getSize(new T.Vector2());
+    this.resize(size.x, size.y);
+  }
+
   /** What the last picture cost the graphics card. */
   info() {
     return { triangles: this.ren.info.render.triangles, calls: this.ren.info.render.calls };

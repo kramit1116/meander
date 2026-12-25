@@ -11,13 +11,19 @@ Milestone 4 done: 46 names with rules (`core/names.ts`), the wall (lived with, g
 seeds as three words, the map (on screen, print, PNG, SVG). `node tools/names.mjs` (`results/names.json`),
 `node tools/print.mjs` (`results/map.json`).
 
-Next: milestone 5 in `docs/design.md` (the way home, saving, tap for hold, reduced motion, screen reader, offline,
-Windows, `?measure`), then Done means. Known and not yet done:
-- The simulation runs on the main thread and the ground is rebuilt on the processor every 0.4 s: move to a worker and textures.
-- No saving yet (`core/replay.ts` has the format), no tap-instead-of-hold, no glint or piled water on the leaning side.
-- On the map, many leader lines in the crowded plain run long; a later pass could lay labels closer to their dots.
-- Seen close, the river is a flat ribbon: it wants a little movement on it.
-- On a wide screen the look back leaves much empty sky at the sides.
+Milestone 5 and Done means: done. Kept river (snapshot and jotted moves), pause menu, tap instead of hold, flight
+home, spoken words, `?measure`, offline and installable, Windows window (CI run 51700865062 on claude/ci: web and
+windows green, `--smoke` drew the valley). README, CREDITS, for-people.
+
+Next: review.
+
+Known, for the reviewer to weigh:
+- The opening view among snow and boulders is plain, and most of it lies behind the start panel.
+- On the map, leader lines in the crowded plain run long, and names repeat (several "Right-Handed").
+- The leaning side shows by the view swinging and the water strokes gathering; no sound yet shifts with it beyond
+  the note's side.
+- 60 pictures a second is not measured on real hardware.
+- Saving restores exactly; the list of moves grows with tapping but stays small.
 
 ## Run
 
