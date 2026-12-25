@@ -30,15 +30,16 @@ On Windows, CI builds `meander.exe` (`src-windows/`, uses the system's WebView2)
 | Look back | the button at the top | L |
 | Pause, map, sound, language, tap instead of hold | the button at the bottom | Esc |
 
-Doing nothing is a way of playing: the river finds the sea by itself.
+Doing nothing is a way of playing: the river finds the sea by itself. Left alone for six minutes it waits, in case
+somebody has fallen asleep, and a touch wakes it.
 
 A land has a name of three words, such as *slow goat noon*. Pause, copy the link, and somebody else gets the same
 land. Their river will be another.
 
 ## The map
 
-At any time, and at the end, the river is drawn as a map: every bed you lay in, dyed by its years, and every
-village with the name it has for you and when it came. Print it on one A4 sheet, or save it as a PNG or SVG.
+At any time, and at the end, the river is drawn as a map: every bed you lay in, dyed by its years, twenty
+villages with the name each has for you and why it came, and the rest as dots with their year. Print it on one A4 sheet, or save it as a PNG or SVG.
 
 <img src="docs/pictures/the-map.jpg" alt="The map: a river running down the page with coloured old beds, three mouths, and village names in both margins" width="420">
 

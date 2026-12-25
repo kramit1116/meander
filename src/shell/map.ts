@@ -187,11 +187,24 @@ export function mapSvg(r: River, lang: Lang, fonts = ''): string {
   out.push('</g>');
 
   const named = toName(r.villages);
+  // A year is written only where it lies on no other words: beside its dot, on one side or the other.
+  const written: [left: number, top: number, right: number, bottom: number][] = [];
+  const reach = main ? straightReach(r, NAMES[main][lang].length * (lang === 'en' ? 19 : 17)) : null;
+  if (reach) {
+    const [[ax, ay], [bx, by]] = reach as [[number, number], [number, number]];
+    for (let t = 0; t <= 1; t += 0.05) written.push([ax + (bx - ax) * t - 3, ay + (by - ay) * t - 3, ax + (bx - ax) * t + 3, ay + (by - ay) * t + 3]);
+  }
   for (const v of r.villages) {
     if (named.has(v)) continue;
     const [x, y] = at(v.x, v.y);
     out.push(`<circle cx="${f(x)}" cy="${f(y)}" r=".6" fill="${PAPER}" stroke="${INK}" stroke-width=".3"/>`);
-    text(x + 1, y + 0.7, 1.9, String(v.why.year), ` stroke="${PAPER}" stroke-width=".6" paint-order="stroke"`);
+    for (const side of [1, -1]) {
+      const left = side > 0 ? x + 1 : x - 3.6, box: (typeof written)[number] = [left, y - 1.2, left + 2.6, y + 1.2];
+      if (written.some((w) => box[0] < w[2] && box[2] > w[0] && box[1] < w[3] && box[3] > w[1])) continue;
+      written.push(box);
+      text(side > 0 ? x + 1 : x - 1, y + 0.7, 1.9, String(v.why.year), ` stroke="${PAPER}" stroke-width=".6" paint-order="stroke"${side > 0 ? '' : ' text-anchor="end"'}`);
+      break;
+    }
   }
   for (const l of labels(r.villages.filter((v) => named.has(v)))) {
     const edge = l.left ? MID - HALF * SCALE - 1 : MID + HALF * SCALE + 1, end = l.left ? edge - 1 : edge + 1, anchor = l.left ? ' text-anchor="end"' : '';
@@ -202,7 +215,7 @@ export function mapSvg(r: River, lang: Lang, fonts = ''): string {
   }
 
   // The river's name, lettered beside its own line where that line runs straightest.
-  const along = main && straightReach(r, NAMES[main][lang].length * (lang === 'en' ? 19 : 17));
+  const along = reach;
   if (main && along) {
     out.push(`<path id="along" d="M${along.map((p) => p.map(f).join(' ')).join('L')}" fill="none"/><text font-size="4.2" letter-spacing="${lang === 'en' ? 0.4 : 0}" stroke="${PAPER}" stroke-width="1.2" paint-order="stroke"><textPath href="#along" startOffset="50%" text-anchor="middle">${esc(NAMES[main][lang])}</textPath></text>`);
   }

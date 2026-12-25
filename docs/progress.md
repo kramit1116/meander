@@ -26,7 +26,7 @@ Recheck 1 (2026-12-25): A, a river is kept once it has lived a year, eight are k
 B, the first screen's buttons wait for the store (two seconds at most; six under a link). Both are in
 `tools/kept.mjs`. A snapshot is about 3.5 MB, which is why there is a limit at all.
 
-Next: recheck, then polish beginning with the look of the first minute.
+Recheck 2 passed.
 
 Known, for the reviewer to weigh:
 - The opening view among snow and boulders is plain, and the young river is pale on the snow.
@@ -40,3 +40,8 @@ Known, for the reviewer to weigh:
 
     npm ci && npm run check     # lint, types, tests (about 3 minutes), build
     npm start                   # http://localhost:4173, ?seed=3&fast=10
+
+Polish done (2026-12-25): the look of the first minute, Experience 1-9, small findings 7 and 8, and the first screen
+with many rivers. Looked at in screenshots on a phone and a wide screen; `pictures`, `print`, `kept` and `offline` were
+run again. `tools/print.mjs` now measures the river's name letter by letter. Not looked at: the Windows window since
+these changes (it shows the same page), and the sound of the flock's notes. Next: final.

@@ -64,8 +64,10 @@ describe('the wall, the mouths and the map', () => {
         if (named.has(v)) {
           expect(svg).toContain(`>${NAMES[v.name][lang]}</text>`);
           expect(svg).toContain(STRINGS[`came_${v.why.how}`][lang].replace('{n}', String(v.why.year)));
-        } else expect(svg).toContain(`>${v.why.year}</text>`);
+        }
       }
+      // The others have a year each, where there is room for one.
+      expect((svg.match(/>\d+<\/text>/g) ?? []).length).toBeGreaterThan((gated.villages.length - named.size) / 2);
       expect(svg).toContain(seedWords(2, lang));
       expect(svg).not.toMatch(/NaN|undefined|Infinity/);
     }

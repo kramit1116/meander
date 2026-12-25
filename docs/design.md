@@ -180,3 +180,15 @@ All made in code, in the page. **The river's line is the tune.** Where you are a
 5. **The way home and finishing.** Mist, new valley, save and return, tap instead of hold, reduced motion, screen reader (the page says in words what happens: "You turn left. A village lights its lamps."), Windows, offline, `?measure`. Then "Done means" in RULES.md. Remove `prototype/`, and move the two bot scripts to `tools/`.
 
 If time is short, cut in this order: fish and boats, the second and third arm of the delta, the mist's flight (fade to the map instead). Never the look back, the tune or the reasons.
+
+## What polish changed (2026-12-25)
+
+- The first minute: melt water runs down out of the snow and meets where you begin; the river has wet banks, shallows
+  and a darker outer bend; how to play is said in the valley once the water runs, not on the first screen.
+- A lean that settles the side of a long hill is answered by a flock and three rising notes. The first three villages
+  say why they came, on the screen.
+- Each country has its own ground and air. Every third year, at the hour of the lamps, the one who walks beside you
+  comes up to the front with a lamp.
+- The map names twenty villages, each name once before any twice; the rest are dots with a year, and the list for a
+  screen reader still has them all.
+- At the sea no button shows until the last lamp is lit. After six minutes untouched the light sinks and the river waits.

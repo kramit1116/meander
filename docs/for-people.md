@@ -14,6 +14,10 @@ Nothing here has been tried with real people yet.
 6. Read the map. Do the names feel given by people? Would you print it?
 7. Does the opening, among the snow and rocks, make you want to begin?
 
+- The opening: before touching anything, what do they think they are looking at? Do they understand that the water is
+  them? Do they find out how to lean?
+- When the flock lifts, do they notice that it answers their lean?
+
 ## Sixty pictures a second
 
 Not measured on real hardware: the build machine has no graphics card. Open the game with `?measure` at the end of
@@ -39,4 +43,5 @@ to the person who walks beside you and draws the map. Please read especially:
 - the title of the map: "वह नदी, जिसे लोग कहते थे “…”"
 - the three words that name a land (`src/core/seedwords.ts`)
 - "तुम धुंध बनकर बर्फ़ की ओर लौट चलीं।"
+- "नदी तुम्हारा इंतज़ार कर रही है। आगे बढ़ने के लिए छुओ।", "तुम्हारी और नदियाँ"
 - on the first screen: "तुम्हारी नदी, साल 5 में", "तुम्हारी नदी, सागर तक पहुँची"
