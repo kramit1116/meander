@@ -239,7 +239,7 @@ if (habit) {
   if (river.atSea) reachTheSea();
 }
 
-let last = performance.now(), owed = 0, sinceWater = 0, sinceLand = 0;
+let last = performance.now(), owed = 0;
 view.paint(river);
 function frame(now: number) {
   const dt = Math.min(0.1, (now - last) / 1000);
@@ -252,12 +252,7 @@ function frame(now: number) {
     owed += dt * fast;
     const hand = handOf(held.values());
     for (let i = 0; owed >= STEP && i < 120; i++, owed -= STEP) advance(game, river, hand);
-    sinceWater += dt;
-    sinceLand += dt;
-    if (sinceLand > 0.4 || sinceWater > 0.4) {
-      view.paint(river);
-      sinceLand = sinceWater = 0;
-    }
+    view.repaint(river);
     live(dt);
     tell();
     happenings(now);

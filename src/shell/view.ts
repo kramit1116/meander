@@ -12,15 +12,16 @@ const DYES = ['#cf9b45', '#b8694f', '#5f7f93', '#7f9a55', '#e0c48c', '#8f5a4a', 
 const SNOW = hex('#eef0ea'), ROCK = hex('#868d87'), DRY = hex('#bba97c'), GREEN = hex('#7c9460'), SILT = hex('#d9bd90'), FIELDS = [hex('#d4b54a'), hex('#8fa84f')];
 /** By day the river is the lightest thing in the picture; at evening it keeps the last of the sky. */
 const SKY = [new T.Color('#c9d0c4'), new T.Color('#2b3f4e')] as const, WATER = [new T.Color('#e4f6f4'), new T.Color('#c9a98e')] as const;
-const TREES = 9000, HUTS = 1600;
+const TREES = 9000, HUTS = 1600, STRIP = 48;
 
 export class View {
   private readonly ren: T.WebGLRenderer;
   private readonly scene = new T.Scene();
   private readonly cam = new T.PerspectiveCamera(48, 1, 2, 7000);
-  private readonly land = new T.BufferGeometry();
-  private readonly pos = new Float32Array(NX * NY * 3);
-  private readonly col = new Float32Array(NX * NY * 3);
+  /** The ground in strips across the valley, so that it can be repainted a strip at a time. */
+  private readonly strips: { from: number; to: number; geo: T.BufferGeometry }[] = [];
+  private next = 0;
+  private fieldsNow = new Map<number, RGB>();
   private readonly water: T.Mesh;
   private readonly huts: T.InstancedMesh;
   private readonly trees: T.InstancedMesh;
@@ -61,19 +62,25 @@ export class View {
     this.scene.fog = new T.Fog(this.sky.getHex(), 1400, 5200);
     this.sun.position.set(-0.4, 0.55, -0.7);
     this.scene.add(this.sun, this.hemi);
-    const index = new Uint32Array((NX - 1) * (NY - 1) * 6);
-    for (let i = 0, k = 0; i < NX - 1; i++) {
-      for (let j = 0; j < NY - 1; j++) {
-        const a = i * NY + j;
-        index.set([a, a + 1, a + NY, a + 1, a + NY + 1, a + NY], k);
-        k += 6;
+    const skin = new T.MeshLambertMaterial({ vertexColors: true }), ground = new T.Group();
+    for (let from = 0; from < NX - 1; from += STRIP) {
+      // Each strip shares its last row with the next, and both work it out from the same heights.
+      const to = Math.min(NX - 1, from + STRIP), rows = to - from + 1, geo = new T.BufferGeometry();
+      const index = new Uint32Array((rows - 1) * (NY - 1) * 6);
+      for (let i = 0, k = 0; i < rows - 1; i++) {
+        for (let j = 0; j < NY - 1; j++) {
+          const a = i * NY + j;
+          index.set([a, a + 1, a + NY, a + 1, a + NY + 1, a + NY], k);
+          k += 6;
+        }
       }
+      for (const name of ['position', 'color', 'normal']) geo.setAttribute(name, new T.BufferAttribute(new Float32Array(rows * NY * 3), 3));
+      geo.setIndex(new T.BufferAttribute(index, 1));
+      const mesh = new T.Mesh(geo, skin);
+      mesh.frustumCulled = false;
+      ground.add(mesh);
+      this.strips.push({ from, to, geo });
     }
-    this.land.setAttribute('position', new T.BufferAttribute(this.pos, 3));
-    this.land.setAttribute('color', new T.BufferAttribute(this.col, 3));
-    this.land.setIndex(new T.BufferAttribute(index, 1));
-    const ground = new T.Mesh(this.land, new T.MeshLambertMaterial({ vertexColors: true }));
-    ground.frustumCulled = false;
     this.water = new T.Mesh(new T.BufferGeometry(), this.waterSkin);
     this.water.frustumCulled = false;
     const sea = new T.Mesh(new T.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), this.seaSkin);
@@ -137,36 +144,72 @@ export class View {
     this.lampSkin.uniforms['size']!.value = this.ren.getPixelRatio() * Math.min(1.4, Math.max(0.7, h / 800));
   }
 
-  /** Repaint the ground, the water and the houses. Dear: a few times a second is enough. */
+  /** Repaint everything at once: for the first picture and the last. */
   paint(r: River, lampMoments?: Map<Village, number>) {
-    const { pos, col } = this, base = r.land.height, fields = this.fields(r);
-    for (let k = 0; k < NX * NY; k++) {
-      const x = Math.floor(k / NY) * C, z = r.g[k]!, u = Math.min(x / L, 1);
-      pos[k * 3] = x;
-      pos[k * 3 + 1] = z;
-      pos[k * 3 + 2] = (k % NY) * C - W / 2;
-      let c = mix(GREEN, DRY, T.MathUtils.clamp((z - (longways(u) + 14)) / 45, 0, 1));
-      c = mix(c, ROCK, T.MathUtils.clamp((z - 190) / 90, 0, 1));
-      c = mix(c, SNOW, T.MathUtils.clamp((z - 330) / 50, 0, 0.95));
-      const born = r.course[k]!;
-      if (born >= 0) c = mix(SILT, mix(DYES[Math.floor(born / 420) % 7]!, c, 0.22), T.MathUtils.clamp((r.t - born) / 60, 0, 1));
-      else if (base[k]! - z > 1.5 && z > 60) c = mix(c, ROCK, 0.5);
-      const f = fields.get(k);
-      if (f) c = mix(c, f, 0.78);
-      // Faint contour lines, so that the shape of the land can be read.
-      const line = 1 - 0.1 * Math.max(0, 1 - Math.abs((((z / 12) % 1) + 1) % 1 - 0.5) * 9);
-      col[k * 3] = c[0] * line;
-      col[k * 3 + 1] = c[1] * line;
-      col[k * 3 + 2] = c[2] * line;
+    this.fieldsNow = this.fields(r);
+    for (const strip of this.strips) this.paintStrip(r, strip);
+    this.paintThings(r, lampMoments);
+  }
+
+  /**
+   * While playing: a little of the work each picture, so that no picture is late. The water every half second
+   * or so, houses and trees in their turn, and the ground a strip at a time, the strip in front of you often.
+   */
+  repaint(r: River) {
+    const step = this.next++ % 24;
+    if (step % 8 === 0) this.paintWater(r);
+    else if (step === 1) {
+      this.fieldsNow = this.fields(r);
+      this.paintHuts(r);
+    } else if (step === 3) this.paintTrees(r, this.fieldsNow);
+    else if (step === 5) {
+      this.paintBridges(r);
+      this.paintDam(r);
+    } else if (step % 2 === 0) {
+      const head = Math.min(this.strips.length - 1, Math.floor(r.head.x / (C * STRIP)));
+      // Every other turn the front, between them the rest of the valley behind it, one after another.
+      const behind = Math.floor(this.next / 4) % Math.min(this.strips.length, head + 3);
+      this.paintStrip(r, this.strips[step % 4 === 2 ? head : behind]!);
     }
-    this.land.attributes['position']!.needsUpdate = true;
-    this.land.attributes['color']!.needsUpdate = true;
-    this.land.computeVertexNormals();
+  }
+
+  private paintThings(r: River, lampMoments?: Map<Village, number>) {
     this.paintWater(r);
     this.paintHuts(r, lampMoments);
-    this.paintTrees(r, fields);
+    this.paintTrees(r, this.fieldsNow);
     this.paintBridges(r);
     this.paintDam(r);
+  }
+
+  private paintStrip(r: River, { from, to, geo }: (typeof this.strips)[number]) {
+    const attr = (name: string) => geo.attributes[name] as T.BufferAttribute;
+    const pos = attr('position').array, col = attr('color').array, norm = attr('normal').array, base = r.land.height, g = r.g, fields = this.fieldsNow;
+    for (let i = from; i <= to; i++) {
+      for (let j = 0; j < NY; j++) {
+        const k = i * NY + j, at = (k - from * NY) * 3, x = i * C, z = g[k]!, u = Math.min(x / L, 1);
+        pos[at] = x;
+        pos[at + 1] = z;
+        pos[at + 2] = j * C - W / 2;
+        const nx = g[i ? k - NY : k]! - g[i < NX - 1 ? k + NY : k]!, nz = g[j ? k - 1 : k]! - g[j < NY - 1 ? k + 1 : k]!, m = Math.hypot(nx, 2 * C, nz);
+        norm[at] = nx / m;
+        norm[at + 1] = (2 * C) / m;
+        norm[at + 2] = nz / m;
+        let c = mix(GREEN, DRY, T.MathUtils.clamp((z - (longways(u) + 14)) / 45, 0, 1));
+        c = mix(c, ROCK, T.MathUtils.clamp((z - 190) / 90, 0, 1));
+        c = mix(c, SNOW, T.MathUtils.clamp((z - 330) / 50, 0, 0.95));
+        const born = r.course[k]!;
+        if (born >= 0) c = mix(SILT, mix(DYES[Math.floor(born / 420) % 7]!, c, 0.22), T.MathUtils.clamp((r.t - born) / 60, 0, 1));
+        else if (base[k]! - z > 1.5 && z > 60) c = mix(c, ROCK, 0.5);
+        const f = fields.get(k);
+        if (f) c = mix(c, f, 0.78);
+        // Faint contour lines, so that the shape of the land can be read.
+        const line = 1 - 0.1 * Math.max(0, 1 - Math.abs((((z / 12) % 1) + 1) % 1 - 0.5) * 9);
+        col[at] = c[0] * line;
+        col[at + 1] = c[1] * line;
+        col[at + 2] = c[2] * line;
+      }
+    }
+    for (const name of ['position', 'color', 'normal']) attr(name).needsUpdate = true;
   }
 
   /** A wall across the narrow place: whole, opened in the middle, or two stumps. */

@@ -534,6 +534,17 @@ export class River {
     // If the river has left the wall, it holds nothing back.
     this.damAt = this.dam ? near(this.dam.x, this.dam.y, 30) : -1;
     this.armAt = this.arms.map((a) => near(a.pts[0]!.x, a.pts[0]!.y, 60));
+    // A mouth stays joined to the river as the river moves.
+    this.arms.forEach((a, k) => {
+      const o = this.nodes[this.armAt[k]!], root = a.pts[0]!;
+      if (!o) return;
+      const dx = o.x - root.x, dy = o.y - root.y;
+      for (let j = 0; j < Math.min(8, a.pts.length); j++) {
+        a.pts[j]!.x += dx * (1 - j / 8);
+        a.pts[j]!.y += dy * (1 - j / 8);
+      }
+      root.b = o.b;
+    });
   }
 
   /** In the last flat land a lean splits you, up to three ways to the sea. */
