@@ -7,7 +7,7 @@ Milestone 3 done: the year that turns like a day (`core/season.ts`), rain, the y
 rains, villages with a reason that is tested against the moves, fields, bridges, boats, birds, fish, cattle, kites and the
 walker. `node tools/news.mjs` lists what is new and when (`results/news.json`).
 
-Milestone 4 done: 46 names with rules (`core/names.ts`), the wall (lived with, gated or broken), up to three mouths,
+Milestone 4 done: 41 names with rules (`core/names.ts`), the wall (lived with, gated or broken), up to three mouths,
 seeds as three words, the map (on screen, print, PNG, SVG). `node tools/names.mjs` (`results/names.json`),
 `node tools/print.mjs` (`results/map.json`).
 
@@ -15,10 +15,16 @@ Milestone 5 and Done means: done. Kept river (snapshot and jotted moves), pause 
 home, spoken words, `?measure`, offline and installable, Windows window (CI run 51700865062 on claude/ci: web and
 windows green, `--smoke` drew the valley). README, CREDITS, for-people.
 
-Next: review.
+Review findings (2026-12-25): 1 each land keeps its own river (`tools/kept.mjs`); 2 the eye rises until the front is free
+(`core/camera.ts`, `tests/camera.test.ts`, twenty lands), and water strokes are as many as there is water for; 3 and 4 the
+sound rests when hidden, paused or on the map, and the lamps follow its clock; 5 a phone without WebGL or storage is
+told or goes on; 6 the mouths cut their own beds and reach the sea. Small 9 to 13 done. Small 7 (the slab at the sides on
+a wide screen) and 8 (teeth on the hills) are looks, not faults in play, and are left for polish with the Experience list.
+
+Next: recheck.
 
 Known, for the reviewer to weigh:
-- The opening view among snow and boulders is plain, and most of it lies behind the start panel.
+- The opening view among snow and boulders is plain, and the young river is pale on the snow.
 - On the map, leader lines in the crowded plain run long, and names repeat (several "Right-Handed").
 - The leaning side shows by the view swinging and the water strokes gathering; no sound yet shifts with it beyond
   the note's side.

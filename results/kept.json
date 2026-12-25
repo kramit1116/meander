@@ -1,0 +1,29 @@
+{
+ "what": "node tools/kept.mjs",
+ "friendsLink": {
+  "mine": {
+   "year": "year 5",
+   "ticks": 2989
+  },
+  "afterTheLink": {
+   "year": "year 5",
+   "ticks": 2997
+  }
+ },
+ "sound": {
+  "playing": "running",
+  "hidden": "suspended",
+  "shown": "running",
+  "paused": "suspended",
+  "map": "suspended",
+  "closed": "running"
+ },
+ "nothingKept": {
+  "plays": true
+ },
+ "noDrawing": {
+  "says": "Meander यह फ़ोन घाटी नहीं बना पाता। किसी दूसरे फ़ोन या ब्राउज़र में खोलकर देखें। This device cannot draw the valley. Another phone or browser may.",
+  "buttons": 0
+ },
+ "problems": []
+}

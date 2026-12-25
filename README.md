@@ -78,6 +78,6 @@ The pictures, sound and map tools use a Chromium that Playwright can find. `npm 
 - The valley is invented and its physics is simple: it shows how rivers bend, silt and flood, and is no model of any
   real one.
 - The Hindi has not been checked by a second reader.
-- One river is kept at a time.
+- Each land keeps its own river, four lands at most; a friend's link never writes over yours.
 
 MIT licence. See `CREDITS.md`.

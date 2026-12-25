@@ -20,13 +20,13 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 #pause p { margin: 0; text-align: center; }
 #pause p:empty { display: none; }
 #resume, #keepGoing { background: var(--ink); color: var(--paper); }
-#keepGoing { margin: 0 0.5rem 0.5rem 0; }
+#keepGoing, #other { margin: 0 0.5rem 0.5rem 0; }
 #begin.second { background: var(--paper); color: var(--ink); }
 #look, #again { position: fixed; right: 1rem; top: calc(0.5rem + env(safe-area-inset-top)); }
 [hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #name { position: fixed; left: 0; top: 0; margin: 0; max-width: 13rem; padding: 0.25rem 0.75rem; text-align: center; background: var(--paper); border-radius: 0.75rem; pointer-events: none; }
-#news { position: fixed; left: 1rem; right: 1rem; bottom: calc(4.5rem + env(safe-area-inset-bottom)); margin: 0 auto; width: fit-content; max-width: calc(100vw - 2rem); padding: 0.5rem 1rem; text-align: center; background: var(--paper); border-radius: 1rem; pointer-events: none; }
+#news { position: fixed; left: 1rem; right: 1rem; top: calc(4.2rem + env(safe-area-inset-top)); font-size: 0.95rem; margin: 0 auto; width: fit-content; max-width: calc(100vw - 2rem); padding: 0.5rem 1rem; text-align: center; background: var(--paper); border-radius: 1rem; pointer-events: none; }
 #news:empty { display: none; }
 #map { position: fixed; inset: 0; overflow: auto; background: #cfc8b4; }
 .tools { position: sticky; top: 0; left: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; padding: calc(0.5rem + env(safe-area-inset-top)) 0.5rem 0.5rem; background: #cfc8b4; }

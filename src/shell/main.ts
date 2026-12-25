@@ -4,7 +4,7 @@ import { advance, newGame, replay } from '../core/replay.ts';
 import { HABITS } from '../core/habits.ts';
 import { River, STEP, type Village } from '../core/river.ts';
 import { noteAt, score, villageNote, type Score } from '../core/tune.ts';
-import { Sound } from './sound.ts';
+import { LOUDNESS, Sound } from './sound.ts';
 import { handOf, keyZone, tapped, zoneAt, type Zone } from './hand.ts';
 import { jot, later, load, save, type Kept } from './keep.ts';
 import { NAMES, STRINGS, type Lang, type Word } from './strings.ts';
@@ -13,9 +13,28 @@ import { readSeed, seedWords } from '../core/seedwords.ts';
 import { View } from './view.ts';
 
 const q = new URLSearchParams(location.search);
-let lang: Lang = (q.get('lang') ?? localStorage.getItem('meander.lang') ?? (navigator.language.startsWith('hi') ? 'hi' : 'en')) === 'hi' ? 'hi' : 'en';
+/** A browser may refuse to keep anything at all. The game goes on without it. */
+const pref = {
+  get(k: string) {
+    try {
+      return localStorage.getItem(`meander.${k}`);
+    } catch {
+      return null;
+    }
+  },
+  set(k: string, v: string) {
+    try {
+      localStorage.setItem(`meander.${k}`, v);
+    } catch {
+      // Not kept: it will be asked again next time.
+    }
+  },
+};
+let lang: Lang = (q.get('lang') ?? pref.get('lang') ?? (navigator.language.startsWith('hi') ? 'hi' : 'en')) === 'hi' ? 'hi' : 'en';
 const word = (w: Word) => STRINGS[w][lang];
 const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
+
+const PUBLIC = 'https://meander-green.vercel.app/';
 
 // A land can be handed on as three words after the # of the link.
 const asked = readSeed(q.get('seed') ?? decodeURIComponent(location.hash.slice(1)));
@@ -23,18 +42,41 @@ let seed = asked ?? Math.floor(Math.random() * 32768);
 /** For looking at the game quickly: ?fast=10 */
 const fast = Math.min(60, Number(q.get('fast')) || 1);
 let river = new River(seed), game = newGame(seed);
-const view = new View($<HTMLCanvasElement>('valley'));
+/** A phone that cannot draw the valley is told so, in both languages, and not left with an empty page. */
+function theView() {
+  try {
+    return new View($<HTMLCanvasElement>('valley'));
+  } catch (e) {
+    $('title').textContent = STRINGS.title[lang];
+    $('youAre').textContent = STRINGS.noPicture.hi;
+    $('hintLean').textContent = STRINGS.noPicture.en;
+    for (const id of ['begin', 'keepGoing', 'language']) $(id).hidden = true;
+    throw e;
+  }
+}
+const view = theView();
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const held = new Map<string, Zone>();
 let begun = false, spoken = false;
-/** The river kept from last time, if there is one. */
-let kept: Kept | undefined;
-let tapping = localStorage.getItem('meander.tap') === 'yes', taps = new Set<Zone>();
+/** The river kept from last time, if there is one, and one other that is kept too. */
+let kept: Kept | undefined, other: Kept | undefined;
+let tapping = pref.get('tap') === 'yes', taps = new Set<Zone>();
 
-let audio: AudioContext | null = null, sound: Sound | null = null, quiet = localStorage.getItem('meander.quiet') === 'yes';
+let audio: AudioContext | null = null, sound: Sound | null = null, quiet = pref.get('quiet') === 'yes';
 /** The way home once the sea is reached: the tune of the whole river, and how far into it we are. */
-let ending: { score: Score; lamps: Map<Village, number>; time: number } | null = null;
+let ending: { score: Score; lamps: Map<Village, number>; time: number; from: number | null } | null = null;
+
+/**
+ * Nothing is heard from a hidden page, or while the map or the pause is in front of the river; the tune waits there,
+ * and the lamps with it, since they are timed by its own clock. Sound switched off only falls silent.
+ */
+function hum() {
+  if (!audio || !sound) return;
+  sound.out.gain.value = quiet ? 0 : LOUDNESS;
+  const rest = document.hidden || reading || $<HTMLDialogElement>('pause').open;
+  void (rest ? audio.suspend() : audio.resume()).catch(() => undefined);
+}
 
 function makeSound() {
   if (audio) return;
@@ -45,17 +87,20 @@ function makeSound() {
   }
   sound = new Sound(audio);
   sound.flow(audio.currentTime);
-  if (quiet) void audio.suspend();
+  hum();
 }
 
 function reachTheSea() {
   const tune = score(river.nodes, river.villages);
-  ending = { score: tune, lamps: new Map(tune.plucks.map((p) => [river.villages[p.village]!, p.at])), time: -5 };
+  ending = { score: tune, lamps: new Map(tune.plucks.map((p) => [river.villages[p.village]!, p.at])), time: -5, from: null };
   view.lookingBack = true;
   view.evening = 1;
   view.paint(river, ending.lamps);
   sound?.waters(0, 0.4, 0.3);
-  if (sound && audio) sound.play(tune, audio.currentTime + 5);
+  if (sound && audio) {
+    ending.from = audio.currentTime + 5;
+    sound.play(tune, ending.from);
+  }
   $('look').hidden = true;
   $('again').hidden = false;
   $('home').hidden = false;
@@ -86,6 +131,7 @@ function goHome() {
 let reading = false;
 function showMap() {
   reading = true;
+  hum();
   held.clear();
   view.homeward = -1;
   $('news').textContent = '';
@@ -105,6 +151,9 @@ function showMap() {
 }
 function closeMap() {
   reading = false;
+  hum();
+  // The way home is there to be gone again.
+  if (ending) $('home').hidden = false;
   $('map').hidden = true;
   $('play').hidden = false;
   $('menu').focus();
@@ -179,6 +228,9 @@ function words() {
   $('begin').classList.toggle('second', !!kept);
   $('keepGoing').textContent = word('keepGoing');
   $('keepGoing').hidden = !kept;
+  // With a friend's link open, your own river is still one touch away.
+  $('other').textContent = word(asked !== null && !kept ? 'ownRiver' : 'otherRiver');
+  $('other').hidden = !other;
   $('sharedLand').textContent = word('sharedLand');
   $('sharedLand').hidden = asked === null || !!kept;
   $('pauseTitle').textContent = word('menu');
@@ -206,10 +258,9 @@ $('begin').addEventListener('click', () => {
   start();
   keepIt();
 });
-$('keepGoing').addEventListener('click', () => {
-  if (!kept) return;
-  river = River.restore(kept.river);
-  game = kept.game;
+function goOnWith(from: Kept) {
+  river = River.restore(from.river);
+  game = from.game;
   const further = later(game);
   if (further) {
     replay(further, river);
@@ -222,8 +273,11 @@ $('keepGoing').addEventListener('click', () => {
   view.paint(river);
   start();
   say();
+  keepIt();
   if (river.atSea && river.t > river.seaTime + 6) reachTheSea();
-});
+}
+$('keepGoing').addEventListener('click', () => kept && goOnWith(kept));
+$('other').addEventListener('click', () => other && goOnWith(other));
 
 const pause = $<HTMLDialogElement>('pause');
 function openPause() {
@@ -232,23 +286,28 @@ function openPause() {
   leaving = false;
   words();
   pause.showModal();
+  hum();
 }
+pause.addEventListener('close', hum);
 let leaving = false;
 $('menu').addEventListener('click', openPause);
 $('resume').addEventListener('click', () => pause.close());
 $('tap').addEventListener('click', () => {
   tapping = !tapping;
   taps.clear();
-  localStorage.setItem('meander.tap', tapping ? 'yes' : 'no');
+  pref.set('tap', tapping ? 'yes' : 'no');
   words();
 });
 $('share').addEventListener('click', () => {
-  const link = `${location.origin}${location.pathname}#${seedWords(seed, lang).replaceAll(' ', '-')}`;
+  // In the Windows window the page has an address only that program knows, so the public one is given.
+  const at = location.protocol.startsWith('http') ? `${location.origin}${location.pathname}` : PUBLIC;
+  const link = `${at}#${seedWords(seed, lang).replaceAll(' ', '-')}`;
   // Where the clipboard is shut, the link itself is shown.
   void (navigator.clipboard?.writeText(link) ?? Promise.reject(new Error('no clipboard'))).then(() => word('shared'), () => link).then((t) => ($('pauseSays').textContent = t));
 });
-/** A new land. The kept river is only replaced once the new one is begun. */
+/** A new land. The river left behind stays kept under its own land. */
 const anotherValley = () => {
+  keepIt();
   begun = false;
   location.href = `${location.pathname}?lang=${lang}`;
 };
@@ -262,14 +321,14 @@ $('leave').addEventListener('click', () => {
 $('home').addEventListener('click', goHome);
 $('quiet').addEventListener('click', () => {
   quiet = !quiet;
-  localStorage.setItem('meander.quiet', quiet ? 'yes' : 'no');
-  void (quiet ? audio?.suspend() : audio?.resume());
+  pref.set('quiet', quiet ? 'yes' : 'no');
+  hum();
   words();
 });
 $('again').addEventListener('click', anotherValley);
 const changeLanguage = () => {
   lang = lang === 'en' ? 'hi' : 'en';
-  localStorage.setItem('meander.lang', lang);
+  pref.set('lang', lang);
   words();
   say();
 };
@@ -339,7 +398,15 @@ addEventListener('blur', () => held.clear());
 document.addEventListener('visibilitychange', () => {
   held.clear();
   taps.clear();
+  hum();
   if (document.hidden) keepIt();
+});
+// A link to another land pasted into the open page is followed.
+addEventListener('hashchange', () => {
+  const to = readSeed(decodeURIComponent(location.hash.slice(1)));
+  if (to === null || to === seed) return;
+  keepIt();
+  location.reload();
 });
 addEventListener('pagehide', keepIt);
 
@@ -356,12 +423,12 @@ if (habit) {
   $('begin').click();
   if (river.atSea) reachTheSea();
 } else {
-  void load().then((k) => {
-    // A link to another land is not an answer to the river already kept.
-    if (!begun && k && (asked === null || k.game.seed === asked)) {
-      kept = k;
-      words();
-    }
+  void load().then((all) => {
+    if (begun) return;
+    // Under a link, the river of that land if there is one; otherwise the one last played.
+    kept = asked === null ? all[0] : all.find((k) => k.game.seed === asked);
+    other = all.find((k) => k !== kept);
+    words();
   });
 }
 
@@ -401,7 +468,7 @@ function frame(now: number) {
   }
   if (ending && !reading) {
     // The lamps and the tune keep the same time, by the sound's own clock where there is one.
-    ending.time += dt * (q.has('fast') ? fast : 1);
+    ending.time = audio && ending.from !== null && !q.has('fast') ? audio.currentTime - ending.from : ending.time + dt * (q.has('fast') ? fast : 1);
     view.lampTime = ending.time;
   } else if (begun && !reading && !ending && !pause.open) {
     owed += dt * fast;

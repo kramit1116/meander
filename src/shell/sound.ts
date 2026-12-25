@@ -1,6 +1,8 @@
 /** Every sound is made here, in code: a blown voice, low strings, a pluck for a village, and water. */
 import type { Score } from '../core/tune.ts';
 
+export const LOUDNESS = 0.54;
+
 export class Sound {
   readonly out: GainNode;
   private readonly noise: AudioBuffer;
@@ -8,7 +10,7 @@ export class Sound {
 
   constructor(readonly ctx: BaseAudioContext) {
     this.out = ctx.createGain();
-    this.out.gain.value = 0.54;
+    this.out.gain.value = LOUDNESS;
     // Nothing sudden and nothing loud, whatever is asked for.
     const limit = ctx.createDynamicsCompressor();
     limit.threshold.value = -12;
