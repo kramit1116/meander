@@ -1,7 +1,7 @@
 /** A plain picture of the valley: enough to feel the hand. The painted look is the next milestone. */
 import * as T from 'three';
 import { C, L, NX, NY, W, cellOf, longways, sample } from '../core/land.ts';
-import { rng } from '../core/rng.ts';
+import { noise, rng } from '../core/rng.ts';
 import { light, type Light } from '../core/season.ts';
 import type { River, Node, Village } from '../core/river.ts';
 
@@ -12,9 +12,14 @@ const DYES = ['#cf9b45', '#b8694f', '#5f7f93', '#7f9a55', '#e0c48c', '#8f5a4a', 
 const SNOW = hex('#eef0ea'), ROCK = hex('#868d87'), DRY = hex('#bba97c'), GREEN = hex('#7c9460'), SILT = hex('#d9bd90'), FIELDS = [hex('#d4b54a'), hex('#8fa84f')];
 /** By day the river is the lightest thing in the picture; at evening it keeps the last of the sky. */
 const SKY = [new T.Color('#c9d0c4'), new T.Color('#2b3f4e')] as const, WATER = [new T.Color('#e4f6f4'), new T.Color('#c9a98e')] as const;
-const TREES = 9000, HUTS = 1600, STRIP = 48, GLINTS = 260;
+const TREES = 9000, HUTS = 1600, STRIP = 48, GLINTS = 260, BOULDERS = 260;
+
+/** Dark rock standing out of the snow, so that high ground is not one white sheet. */
+const crags = (n: (x: number, y: number) => number, x: number, y: number, z: number) =>
+  T.MathUtils.smoothstep(n(x / 34, y / 22) * 0.65 + n(x / 11, y / 9) * 0.35, 0.52, 0.68) * 0.85 * T.MathUtils.smoothstep(z, 240, 320);
 
 export class View {
+  private readonly grain = noise(3);
   private readonly ren: T.WebGLRenderer;
   private readonly scene = new T.Scene();
   private readonly cam = new T.PerspectiveCamera(48, 1, 2, 7000);
@@ -45,6 +50,9 @@ export class View {
   private readonly kites: T.InstancedMesh;
   private clock = 0;
   private readonly glints: T.LineSegments;
+  private readonly beyond = new T.Mesh(new T.BufferGeometry(), new T.MeshLambertMaterial({ vertexColors: true }));
+  private beyondOf = -1;
+  private readonly boulders = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), new T.MeshLambertMaterial({ color: '#6f7571', flatShading: true }), BOULDERS);
   /** 0 to 1 along the way back up to the snow, or -1. */
   homeward = -1;
   /** How much of the evening has come, 0 to 1. */
@@ -143,7 +151,8 @@ export class View {
     this.glints = new T.LineSegments(strokes, new T.LineBasicMaterial({ color: '#5d97a3', transparent: true, opacity: 0.7, depthWrite: false }));
     this.glints.frustumCulled = false;
     this.scene.add(this.glints);
-    this.scene.add(ground, this.water, sea, this.trees, this.huts, this.lamps, this.bridges, this.walker, this.rain, this.fish, this.birds, this.boats);
+    this.boulders.frustumCulled = false;
+    this.scene.add(this.boulders, this.beyond, ground, this.water, sea, this.trees, this.huts, this.lamps, this.bridges, this.walker, this.rain, this.fish, this.birds, this.boats);
   }
 
   resize(w: number, h: number) {
@@ -155,6 +164,7 @@ export class View {
 
   /** Repaint everything at once: for the first picture and the last. */
   paint(r: River, lampMoments?: Map<Village, number>) {
+    this.paintBeyond(r);
     this.fieldsNow = this.fields(r);
     for (const strip of this.strips) this.paintStrip(r, strip);
     this.paintThings(r, lampMoments);
@@ -190,6 +200,55 @@ export class View {
     this.paintDam(r);
   }
 
+  /** Behind the spring the mountains go on up into the snow, so that the world has no cut edge. */
+  private paintBeyond(r: River) {
+    if (this.beyondOf === r.seed) return;
+    this.beyondOf = r.seed;
+    const P: number[] = [], K: number[] = [], I: number[] = [], rows = 60, n = noise(r.seed + 7), dabs = rng(r.seed + 9);
+    const ground = (back: number, j: number) => r.land.height[j]! + back * 0.22 + Math.min(1, back / 50) * ((n(back / 120, (j * C - W / 2) / 90) - 0.5) * 190 + (n(back / 37, (j * C - W / 2) / 31) - 0.5) * 60);
+    for (let i = 0; i <= rows; i++) {
+      const back = i * 16;
+      for (let j = 0; j < NY; j += 2) {
+        const y = j * C - W / 2;
+        // Peaks and gullies, growing as you go back from where the last of the known ground ends.
+        const z = ground(back, j);
+        P.push(-back, z, y);
+        let c = mix(GREEN, DRY, T.MathUtils.clamp((z - 414) / 45, 0, 1));
+        c = mix(c, ROCK, T.MathUtils.clamp((z - 190) / 90, 0, 1));
+        c = mix(c, SNOW, T.MathUtils.clamp((z - 330) / 80, 0, 0.95));
+        c = mix(c, ROCK, crags(n, -back, y, z));
+        const dab = 0.93 + 0.14 * dabs();
+        K.push(c[0] * dab, c[1] * dab, c[2] * dab);
+      }
+    }
+    const wide = Math.ceil(NY / 2);
+    for (let i = 0; i < rows; i++) {
+      for (let j = 0; j < wide - 1; j++) {
+        const a = i * wide + j;
+        I.push(a, a + wide, a + 1, a + 1, a + wide, a + wide + 1);
+      }
+    }
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+    geo.setAttribute('color', new T.Float32BufferAttribute(K, 3));
+    geo.setIndex(I);
+    geo.computeVertexNormals();
+    // Boulders lie about the spring, to show how small it is.
+    const m = new T.Matrix4(), q = new T.Quaternion(), spring = r.nodes[0]!;
+    for (let i = 0; i < BOULDERS; i++) {
+      const x = dabs() * 520 - 40, y = spring.y + (dabs() - 0.5) * 420, s = 1 + dabs() ** 3 * 4;
+      const aside = Math.abs(y - spring.y) < 16 ? 24 : 0;
+      q.setFromEuler(new T.Euler(dabs() * 3, dabs() * 3, dabs() * 3));
+      const z = x < 0 ? ground(-x, T.MathUtils.clamp(Math.round((y + aside + W / 2) / C), 0, NY - 1)) : sample(r.land.height, x, y + aside);
+      m.compose(new T.Vector3(x, z, y + aside), q, new T.Vector3(s, s * 0.7, s));
+      this.boulders.setMatrixAt(i, m);
+    }
+    this.boulders.instanceMatrix.needsUpdate = true;
+    this.beyond.geometry.dispose();
+    this.beyond.geometry = geo;
+    this.beyond.frustumCulled = false;
+  }
+
   private paintStrip(r: River, { from, to, geo }: (typeof this.strips)[number]) {
     const attr = (name: string) => geo.attributes[name] as T.BufferAttribute;
     const pos = attr('position').array, col = attr('color').array, norm = attr('normal').array, base = r.land.height, g = r.g, fields = this.fieldsNow;
@@ -206,6 +265,7 @@ export class View {
         let c = mix(GREEN, DRY, T.MathUtils.clamp((z - (longways(u) + 14)) / 45, 0, 1));
         c = mix(c, ROCK, T.MathUtils.clamp((z - 190) / 90, 0, 1));
         c = mix(c, SNOW, T.MathUtils.clamp((z - 330) / 50, 0, 0.95));
+        if (z > 240) c = mix(c, ROCK, crags(this.grain, x, j * C - W / 2, z));
         const born = r.course[k]!;
         if (born >= 0) c = mix(SILT, mix(DYES[Math.floor(born / 420) % 7]!, c, 0.22), T.MathUtils.clamp((r.t - born) / 60, 0, 1));
         else if (base[k]! - z > 1.5 && z > 60) c = mix(c, ROCK, 0.5);
@@ -452,7 +512,8 @@ export class View {
     // The view swings toward the side that is leaned to, so that a lean is seen at once.
     this.side += ((still ? 0 : r.hand.lean) - this.side) * Math.min(1, dt * 3);
     // It rises as the river grows, and stays behind and above the front, looking over it into what comes.
-    const grown = h.x / L, back = (tall ? 230 : 210) + grown * 80, up = (tall ? 270 : 160) + grown * 80;
+    // At the spring it is close: a trickle among rocks and snow.
+    const grown = h.x / L, near = 0.4 + 0.6 * T.MathUtils.smoothstep(h.x, 30, 420), back = ((tall ? 230 : 210) + grown * 80) * near, up = ((tall ? 270 : 160) + grown * 80) * near;
     // Looking back: high over the front, far enough that the snow and every village are in one picture.
     const span = Math.max(500, h.x), e = this.lookingBack
       ? new T.Vector3(h.x + span * (tall ? 0.3 : 0.27), h.b + span * (tall ? 0.5 : 0.36), h.y * 0.3)
@@ -475,7 +536,7 @@ export class View {
     const now = light(r.year), soft = still ? 0.5 : 1;
     this.season = { bright: 1 - (1 - now.bright) * soft, warm: now.warm * soft, rain: now.rain * (1 - this.dusk), lamps: now.lamps };
     const gone = this.dusk, dim = (1 - this.season.bright) * (1 - gone), warm = this.season.warm * (1 - gone);
-    const night = Math.max(gone, dim * 1.1);
+    const night = Math.max(gone, dim * 0.75);
     this.sky.copy(SKY[0]).lerp(new T.Color('#e6b98a'), warm * 0.45).lerp(SKY[1], night);
     (this.scene.fog as T.Fog).color.copy(this.sky);
     this.waterSkin.color.copy(WATER[0]).lerp(new T.Color('#f2d9b8'), warm * 0.7).lerp(WATER[1], night);

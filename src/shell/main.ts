@@ -379,7 +379,8 @@ function measured(ms: number) {
 }
 view.paint(river);
 function frame(now: number) {
-  const dt = Math.min(0.1, (now - last) / 1000);
+  // The first picture can be stamped a hair before we began counting: time never runs backwards.
+  const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
   measured(now - last);
   last = now;
   if (view.homeward >= 0) {
