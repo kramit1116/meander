@@ -12,7 +12,7 @@ const DYES = ['#cf9b45', '#b8694f', '#5f7f93', '#7f9a55', '#e0c48c', '#8f5a4a', 
 const SNOW = hex('#eef0ea'), ROCK = hex('#868d87'), DRY = hex('#bba97c'), GREEN = hex('#7c9460'), SILT = hex('#d9bd90'), FIELDS = [hex('#d4b54a'), hex('#8fa84f')];
 /** By day the river is the lightest thing in the picture; at evening it keeps the last of the sky. */
 const SKY = [new T.Color('#c9d0c4'), new T.Color('#2b3f4e')] as const, WATER = [new T.Color('#e4f6f4'), new T.Color('#c9a98e')] as const;
-const TREES = 9000, HUTS = 1600, STRIP = 48;
+const TREES = 9000, HUTS = 1600, STRIP = 48, GLINTS = 260;
 
 export class View {
   private readonly ren: T.WebGLRenderer;
@@ -44,6 +44,9 @@ export class View {
   private readonly cattle: T.InstancedMesh;
   private readonly kites: T.InstancedMesh;
   private clock = 0;
+  private readonly glints: T.LineSegments;
+  /** 0 to 1 along the way back up to the snow, or -1. */
+  homeward = -1;
   /** How much of the evening has come, 0 to 1. */
   evening = 0;
   /** Seconds into the tune of the whole river: a lamp is lit when its moment has come. */
@@ -134,6 +137,12 @@ export class View {
     this.cattle.count = this.kites.count = 0;
     this.scene.add(this.cattle, this.kites);
     this.birds.count = this.boats.count = 0;
+    // Short strokes that ride the water, so that it is seen to move.
+    const strokes = new T.BufferGeometry();
+    strokes.setAttribute('position', new T.BufferAttribute(new Float32Array(GLINTS * 6), 3));
+    this.glints = new T.LineSegments(strokes, new T.LineBasicMaterial({ color: '#5d97a3', transparent: true, opacity: 0.7, depthWrite: false }));
+    this.glints.frustumCulled = false;
+    this.scene.add(this.glints);
     this.scene.add(ground, this.water, sea, this.trees, this.huts, this.lamps, this.bridges, this.walker, this.rain, this.fish, this.birds, this.boats);
   }
 
@@ -414,6 +423,29 @@ export class View {
     this.boats.instanceMatrix.needsUpdate = true;
   }
 
+  /** The water moves, and gathers on the side you lean to. */
+  private ride(r: River, still: boolean) {
+    const N = r.nodes, at = this.glints.geometry.attributes['position'] as T.BufferAttribute, p = at.array, t = still ? 0 : this.clock;
+    const from = Math.max(0, N.length - 160), span = N.length - 3 - from;
+    for (let k = 0; k < GLINTS; k++) {
+      if (span < 2) {
+        p.fill(0);
+        break;
+      }
+      const s = from + ((k * 7.31 + t * (1.6 + (k % 5) * 0.12)) % span), i = Math.floor(s), f = s - i, a = N[i]!, b = N[i + 1]!;
+      const tx = b.x - a.x, ty = b.y - a.y, m = Math.hypot(tx, ty) || 1, near = Math.max(0, 1 - (N.length - i) / 30);
+      const off = a.w * (Math.sin(k * 12.9) * 0.34 + r.hand.lean * 0.28 * near);
+      const x = a.x + tx * f - (ty / m) * off, y = a.y + ty * f + (tx / m) * off, z = a.b + r.depth(a) + 0.8, long = 2.5 + (k % 3) + (r.hand.pace > 0 ? 3 : 0);
+      p.set([x, z, y, x + (tx / m) * long, z, y + (ty / m) * long], k * 6);
+    }
+    at.needsUpdate = true;
+  }
+
+  /** What the last picture cost the graphics card. */
+  info() {
+    return { triangles: this.ren.info.render.triangles, calls: this.ren.info.render.calls };
+  }
+
   /** `dt` in seconds. With `still`, the view does not glide or swing. */
   draw(r: River, dt: number, still: boolean) {
     const h = r.head, tall = this.cam.aspect < 1;
@@ -426,6 +458,18 @@ export class View {
       ? new T.Vector3(h.x + span * (tall ? 0.3 : 0.27), h.b + span * (tall ? 0.5 : 0.36), h.y * 0.3)
       : new T.Vector3(h.x - back, h.b + up, h.y - this.side * 22);
     const a = this.lookingBack ? new T.Vector3(h.x - span * (tall ? 0.34 : 0.36), h.b, 0) : new T.Vector3(h.x - (tall ? 40 : 10), h.b, h.y + this.side * 34);
+    // Home: low over the whole length of it, upstream, to the snow.
+    const fog = this.scene.fog as T.Fog;
+    if (this.homeward >= 0) {
+      const N = r.nodes, mid = Math.round((1 - this.homeward) * (N.length - 1)), part = N.slice(Math.max(0, mid - 20), mid + 21);
+      const x = part.reduce((s, o) => s + o.x, 0) / part.length, y = part.reduce((s, o) => s + o.y, 0) / part.length, b = part.reduce((s, o) => s + o.b, 0) / part.length;
+      e.set(x + 230, b + (tall ? 300 : 210), y * 0.7);
+      a.set(x - 60, b, y * 0.7);
+    }
+    // Mist closes about you on the way, and opens at the top.
+    const mist = this.homeward >= 0 ? Math.sin(Math.PI * this.homeward) : 0;
+    fog.near = 1400 - 1250 * mist;
+    fog.far = 5200 - 4200 * mist;
     // Evening comes slowly, never as a jump. The end is one long evening; until then the year turns like a day.
     this.dusk += (this.evening - this.dusk) * (this.placed ? Math.min(1, dt * 0.45) : 1);
     const now = light(r.year), soft = still ? 0.5 : 1;
@@ -450,6 +494,7 @@ export class View {
     // Rain falls round wherever you are looking.
     this.clock += dt;
     this.creatures(r, still);
+    this.ride(r, still);
     (this.rain.material as T.LineBasicMaterial).opacity = still ? 0 : 0.4 * this.season.rain;
     this.rain.position.set(h.x, h.b - ((this.clock * 160) % 40), h.y);
     const k = !this.placed ? 1 : Math.min(1, dt * (still ? 0.5 : this.lookingBack ? 0.7 : 1.8));

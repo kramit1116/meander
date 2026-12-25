@@ -13,17 +13,29 @@
       <p id="youAre"></p>
       <p id="hintLean"></p>
       <p id="hintPace"></p>
-      <p><button id="begin" type="button"></button> <button id="language" type="button"></button></p>
+      <p id="sharedLand" hidden></p>
+      <p><button id="keepGoing" type="button" hidden></button> <button id="begin" type="button"></button> <button id="language" type="button"></button></p>
     </main>
     <div id="play" hidden>
       <p id="say" role="status"></p>
       <button id="look" type="button"></button>
       <button id="again" type="button" hidden></button>
-      <button id="mapButton" type="button"></button>
-      <button id="quiet" type="button"></button>
+      <button id="home" type="button" hidden></button>
+      <button id="menu" type="button" aria-haspopup="dialog"></button>
       <p id="news" aria-hidden="true"></p>
       <p id="tell" class="sr" aria-live="polite"></p>
     </div>
+    <dialog id="pause" aria-labelledby="pauseTitle">
+      <h2 id="pauseTitle"></h2>
+      <button id="resume" type="button" autofocus></button>
+      <button id="mapButton" type="button"></button>
+      <button id="quiet" type="button"></button>
+      <button id="tap" type="button"></button>
+      <button id="pauseLanguage" type="button"></button>
+      <button id="share" type="button"></button>
+      <button id="leave" type="button"></button>
+      <p id="pauseSays" role="status"></p>
+    </dialog>
     <p id="name" hidden aria-hidden="true"></p>
     <section id="map" hidden>
       <div class="tools"><button id="close" type="button"></button> <button id="larger" type="button" aria-pressed="false"></button> <button id="print" type="button"></button> <button id="png" type="button"></button> <button id="svg" type="button"></button></div>

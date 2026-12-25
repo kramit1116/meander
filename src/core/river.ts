@@ -32,6 +32,7 @@ export interface Arm { pts: { x: number; y: number; b: number; w: number }[]; si
 export type Kind = 'cattle' | 'kites' | 'grown' | 'lamps' | 'bend' | 'herons' | 'gulls' | 'moss' | 'woods' | 'falls' | 'fish' | 'village' | 'field' | 'birds' | 'walker' | 'lake' | 'bridge' | 'boat' | 'joined' | 'flood' | 'lost' | 'sea' | 'dam' | 'gate' | 'broke' | 'arm' | 'named';
 export interface Event { t: number; kind: Kind; x: number; y: number; name?: NameId }
 
+export interface Snapshot { seed: number; ticks: number; atSea: boolean; firsts: Kind[]; choice: { spur: number; held: number } }
 /** How much water the lake behind the dam can keep. */
 const DAM_HOLDS = 9000;
 /** No river cuts below the sea it runs to. */
@@ -759,6 +760,22 @@ export class River {
       this.events.push({ t: this.t, kind: 'village', x, y });
       made++;
     }
+  }
+
+  /** Everything that has happened, as plain data that a phone can keep. The land itself comes from the seed. */
+  snapshot(): Snapshot {
+    const { land, spots, choice, firsts, ...rest } = this;
+    void spots; // worked out again from the seed
+    return structuredClone({ ...rest, firsts: [...firsts], choice: { spur: land.spurs.indexOf(choice.spur as never), held: choice.held } }) as unknown as Snapshot;
+  }
+
+  static restore(snap: Snapshot): River {
+    const r = new River(snap.seed);
+    const { firsts, choice, ...rest } = structuredClone(snap) as Snapshot & Record<string, unknown>;
+    Object.assign(r, rest);
+    for (const kind of firsts) r.firsts.add(kind);
+    r.choice = { spur: r.land.spurs[choice.spur] ?? null, held: choice.held };
+    return r;
   }
 
   /** Both accounts, with how far each is from adding up, as a share of what came in. */

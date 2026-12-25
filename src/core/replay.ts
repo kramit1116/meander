@@ -15,9 +15,10 @@ export function advance(game: Game, river: River, hand: Hand): void {
 }
 
 /** The same river again, from its seed and its moves. */
-export function replay(game: Game): River {
-  const r = new River(game.seed);
-  let k = 0;
+export function replay(game: Game, r = new River(game.seed)): River {
+  // From wherever the river given already is, with the hand it had then.
+  let k = game.moves.findIndex((m) => m[0] >= r.ticks);
+  if (k < 0) k = game.moves.length;
   while (r.ticks < game.ticks) {
     while (k < game.moves.length && game.moves[k]![0] <= r.ticks) {
       const [, lean, pace] = game.moves[k++]!;

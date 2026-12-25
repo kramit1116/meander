@@ -23,3 +23,17 @@ export function handOf(held: Iterable<Zone>): Hand {
     pace: z.has('rush') === z.has('rest') ? 0 : z.has('rush') ? 1 : -1,
   };
 }
+
+/**
+ * For hands that cannot hold: a tap starts, the same tap stops, and left puts out right, as rush puts out
+ * rest.
+ */
+export function tapped(on: ReadonlySet<Zone>, zone: Zone): Set<Zone> {
+  const next = new Set(on), other: Record<Zone, Zone> = { left: 'right', right: 'left', rush: 'rest', rest: 'rush' };
+  if (next.has(zone)) next.delete(zone);
+  else {
+    next.delete(other[zone]);
+    next.add(zone);
+  }
+  return next;
+}

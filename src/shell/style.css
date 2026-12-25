@@ -11,11 +11,20 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 #say { position: fixed; left: 1rem; top: calc(0.75rem + env(safe-area-inset-top)); margin: 0; padding: 0.125rem 0.75rem; background: rgb(239 230 207 / 0.85); border-radius: 999px; pointer-events: none; }
 #say { max-width: calc(100vw - 13rem); border-radius: 1.25rem; }
 #say:empty { display: none; }
-#quiet { position: fixed; right: 1rem; bottom: calc(0.75rem + env(safe-area-inset-bottom)); font-size: 0.9rem; }
+#menu { position: fixed; left: 1rem; bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
+#home { position: fixed; right: 1rem; bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
+#pause { width: min(22rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); border: 0; border-radius: 1rem; padding: 1.25rem; background: var(--paper); color: var(--ink); }
+#pause[open] { display: flex; flex-direction: column; gap: 0.6rem; }
+#pause::backdrop { background: rgb(20 32 40 / 0.45); }
+#pause h2 { margin: 0; font-weight: 400; font-size: 1.5rem; text-align: center; }
+#pause p { margin: 0; text-align: center; }
+#pause p:empty { display: none; }
+#resume, #keepGoing { background: var(--ink); color: var(--paper); }
+#keepGoing { margin: 0 0.5rem 0.5rem 0; }
+#begin.second { background: var(--paper); color: var(--ink); }
 #look, #again { position: fixed; right: 1rem; top: calc(0.5rem + env(safe-area-inset-top)); }
 [hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-#mapButton { position: fixed; left: 1rem; bottom: calc(0.75rem + env(safe-area-inset-bottom)); font-size: 0.9rem; }
 #name { position: fixed; left: 0; top: 0; margin: 0; max-width: 13rem; padding: 0.25rem 0.75rem; text-align: center; background: var(--paper); border-radius: 0.75rem; pointer-events: none; }
 #news { position: fixed; left: 1rem; right: 1rem; bottom: calc(4.5rem + env(safe-area-inset-bottom)); margin: 0 auto; width: fit-content; max-width: calc(100vw - 2rem); padding: 0.5rem 1rem; text-align: center; background: var(--paper); border-radius: 1rem; pointer-events: none; }
 #news:empty { display: none; }
@@ -32,3 +41,4 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   #map { position: static; overflow: visible; background: none; }
   #sheet svg, #map.big #sheet svg { width: 210mm; height: 296mm; margin: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+#measure { position: fixed; left: 1rem; top: 4rem; margin: 0; padding: 0.5rem 0.75rem; background: var(--paper); border-radius: 0.5rem; font: 0.8rem/1.4 monospace; pointer-events: none; }
