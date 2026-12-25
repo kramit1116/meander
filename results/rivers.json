@@ -2,8 +2,8 @@
  "what": "node tools/bots.mjs",
  "lands": 200,
  "ledger": {
-  "water": 4.313539664761289e-11,
-  "silt": 2.0708582887662578e-13
+  "water": 4.04691942323938e-11,
+  "silt": 1.8736761532353674e-13
  },
  "table": [
   {
@@ -12,25 +12,25 @@
    "lands": 200,
    "minutes": 40.2,
    "shortest": 33.9,
-   "longest": 49.3,
-   "bendiness": 1.58,
+   "longest": 48.9,
+   "bendiness": 1.54,
    "lakes": 1,
    "cutoffs": 3,
-   "villages": 37,
+   "villages": 46,
    "apart": 0
   },
   {
    "habit": "left",
    "reached": 200,
    "lands": 200,
-   "minutes": 35.8,
+   "minutes": 35.9,
    "shortest": 33.3,
-   "longest": 38.9,
-   "bendiness": 1.59,
+   "longest": 38.8,
+   "bendiness": 1.49,
    "lakes": 0,
    "cutoffs": 1,
-   "villages": 33,
-   "apart": 94
+   "villages": 39,
+   "apart": 93
   },
   {
    "habit": "right",
@@ -38,51 +38,51 @@
    "lands": 200,
    "minutes": 36.1,
    "shortest": 33.7,
-   "longest": 39.2,
-   "bendiness": 1.63,
+   "longest": 40,
+   "bendiness": 1.56,
    "lakes": 1,
-   "cutoffs": 3,
-   "villages": 35,
-   "apart": 100
+   "cutoffs": 2,
+   "villages": 43,
+   "apart": 99
   },
   {
    "habit": "swing",
    "reached": 200,
    "lands": 200,
-   "minutes": 46.3,
+   "minutes": 46,
    "shortest": 39.2,
-   "longest": 52.6,
-   "bendiness": 1.66,
+   "longest": 52.8,
+   "bendiness": 1.57,
    "lakes": 1,
-   "cutoffs": 7,
-   "villages": 40,
-   "apart": 74
+   "cutoffs": 6,
+   "villages": 52,
+   "apart": 72
   },
   {
    "habit": "rest",
    "reached": 200,
    "lands": 200,
-   "minutes": 44.6,
-   "shortest": 41.5,
-   "longest": 48.9,
-   "bendiness": 1.66,
+   "minutes": 44.5,
+   "shortest": 41.8,
+   "longest": 48.7,
+   "bendiness": 1.64,
    "lakes": 1,
-   "cutoffs": 6,
-   "villages": 41,
-   "apart": 90
+   "cutoffs": 5,
+   "villages": 53,
+   "apart": 87
   },
   {
    "habit": "rush",
    "reached": 200,
    "lands": 200,
-   "minutes": 35.2,
+   "minutes": 35.3,
    "shortest": 31.5,
-   "longest": 42.7,
-   "bendiness": 1.48,
+   "longest": 39.3,
+   "bendiness": 1.51,
    "lakes": 1,
    "cutoffs": 2,
-   "villages": 34,
-   "apart": 74
+   "villages": 42,
+   "apart": 73
   }
  ],
  "notAtSea": []
