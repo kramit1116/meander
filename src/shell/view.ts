@@ -1,6 +1,7 @@
 /** A plain picture of the valley: enough to feel the hand. The painted look is the next milestone. */
 import * as T from 'three';
 import { C, L, NX, NY, W, cellOf, longways, sample } from '../core/land.ts';
+import { beyond, follow, groundOf, lift, toBeSeen } from '../core/camera.ts';
 import { noise, rng } from '../core/rng.ts';
 import { light, type Light } from '../core/season.ts';
 import type { River, Node, Village } from '../core/river.ts';
@@ -62,6 +63,8 @@ export class View {
   private readonly eye = new T.Vector3();
   private readonly aim = new T.Vector3();
   private side = 0;
+  /** How far the eye has had to rise to see over what stands in the way. */
+  private raised = 0;
   private placed = false;
   /** 0 follows the front; 1 looks back over the whole valley. */
   lookingBack = false;
@@ -205,7 +208,7 @@ export class View {
     if (this.beyondOf === r.seed) return;
     this.beyondOf = r.seed;
     const P: number[] = [], K: number[] = [], I: number[] = [], rows = 60, n = noise(r.seed + 7), dabs = rng(r.seed + 9);
-    const ground = (back: number, j: number) => r.land.height[j]! + back * 0.22 + Math.min(1, back / 50) * ((n(back / 120, (j * C - W / 2) / 90) - 0.5) * 190 + (n(back / 37, (j * C - W / 2) / 31) - 0.5) * 60);
+    const ground = beyond(r.land);
     for (let i = 0; i <= rows; i++) {
       const back = i * 16;
       for (let j = 0; j < NY; j += 2) {
@@ -487,11 +490,10 @@ export class View {
   private ride(r: River, still: boolean) {
     const N = r.nodes, at = this.glints.geometry.attributes['position'] as T.BufferAttribute, p = at.array, t = still ? 0 : this.clock;
     const from = Math.max(0, N.length - 160), span = N.length - 3 - from;
-    for (let k = 0; k < GLINTS; k++) {
-      if (span < 2) {
-        p.fill(0);
-        break;
-      }
+    // As many strokes as there is water for: on a river a few paces long, hundreds would stand on it like a brush.
+    const many = span < 2 ? 0 : Math.min(GLINTS, Math.round(span * 1.6));
+    p.fill(0, many * 6);
+    for (let k = 0; k < many; k++) {
       const s = from + ((k * 7.31 + t * (1.6 + (k % 5) * 0.12)) % span), i = Math.floor(s), f = s - i, a = N[i]!, b = N[i + 1]!;
       const tx = b.x - a.x, ty = b.y - a.y, m = Math.hypot(tx, ty) || 1, near = Math.max(0, 1 - (N.length - i) / 30);
       const off = a.w * (Math.sin(k * 12.9) * 0.34 + r.hand.lean * 0.28 * near);
@@ -520,14 +522,13 @@ export class View {
     const h = r.head, tall = this.cam.aspect < 1;
     // The view swings toward the side that is leaned to, so that a lean is seen at once.
     this.side += ((still ? 0 : r.hand.lean) - this.side) * Math.min(1, dt * 3);
-    // It rises as the river grows, and stays behind and above the front, looking over it into what comes.
-    // At the spring it is close: a trickle among rocks and snow.
-    const grown = h.x / L, near = 0.4 + 0.6 * T.MathUtils.smoothstep(h.x, 30, 420), back = ((tall ? 230 : 210) + grown * 80) * near, up = ((tall ? 270 : 160) + grown * 80) * near;
+    // It rises as the river grows, and stays behind and above the front.
+    const near = follow(r, tall, this.side);
     // Looking back: high over the front, far enough that the snow and every village are in one picture.
     const span = Math.max(500, h.x), e = this.lookingBack
       ? new T.Vector3(h.x + span * (tall ? 0.3 : 0.27), h.b + span * (tall ? 0.5 : 0.36), h.y * 0.3)
-      : new T.Vector3(h.x - back, h.b + up, h.y - this.side * 22);
-    const a = this.lookingBack ? new T.Vector3(h.x - span * (tall ? 0.34 : 0.36), h.b, 0) : new T.Vector3(h.x - (tall ? 40 : 10), h.b, h.y + this.side * 34);
+      : new T.Vector3(near.eye.x, near.eye.y, near.eye.z);
+    const a = this.lookingBack ? new T.Vector3(h.x - span * (tall ? 0.34 : 0.36), h.b, 0) : new T.Vector3(near.aim.x, near.aim.y, near.aim.z);
     // Home: low over the whole length of it, upstream, to the snow.
     const fog = this.scene.fog as T.Fog;
     if (this.homeward >= 0) {
@@ -572,6 +573,10 @@ export class View {
     this.eye.lerp(e, k);
     this.aim.lerp(a, k);
     this.cam.position.copy(this.eye);
+    // Never a crest of snow between you and your own water: the eye rises until the line to the front is free.
+    const want = this.lookingBack || this.homeward >= 0 ? 0 : lift(groundOf(r), this.eye, toBeSeen(r));
+    this.raised = k === 1 || want > this.raised ? want : this.raised + (want - this.raised) * Math.min(1, dt * 0.7);
+    this.cam.position.y += this.raised;
     this.cam.lookAt(this.aim);
     // So that a measure can tell how much of a picture's light is the river's.
     this.water.visible = this.glints.visible = !document.body.classList.contains('nowater');
