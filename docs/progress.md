@@ -21,7 +21,12 @@ sound rests when hidden, paused or on the map, and the lamps follow its clock; 5
 told or goes on; 6 the mouths cut their own beds and reach the sea. Small 9 to 13 done. Small 7 (the slab at the sides on
 a wide screen) and 8 (teeth on the hills) are looks, not faults in play, and are left for polish with the Experience list.
 
-Next: recheck.
+Recheck 1 (2026-12-25): A, a river is kept once it has lived a year, eight are kept, past that the least played goes
+(never the one being played), every one is listed by its year, and "Another valley" never begins over a kept land.
+B, the first screen's buttons wait for the store (two seconds at most; six under a link). Both are in
+`tools/kept.mjs`. A snapshot is about 3.5 MB, which is why there is a limit at all.
+
+Next: recheck, then polish beginning with the look of the first minute.
 
 Known, for the reviewer to weigh:
 - The opening view among snow and boulders is plain, and the young river is pale on the snow.

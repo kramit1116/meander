@@ -34,19 +34,67 @@ async function open(context, address) {
   await page.close();
   // A friend's link, begun.
   page = await open(context, `${URL}?lang=en#slow-goat-noon`);
-  await page.waitForSelector('#other:not([hidden])');
-  expect((await page.textContent('#other')) === 'Your own river', 'under a friend\'s link my river is not offered');
+  await page.waitForSelector('#others button');
+  expect(/Your river, in year [5-9]/.test(await page.textContent('#others')), 'under a friend\'s link my river is not offered');
   await page.click('#begin');
   await page.waitForTimeout(1500);
   await page.close();
   // Back at the plain address: the friend's land was last, and mine is one touch away, as I left it.
   page = await open(context, `${URL}?lang=en`);
-  await page.waitForSelector('#other:not([hidden])');
-  await page.click('#other');
+  // The friend's land was not a year old, so mine is still the one to go on with.
+  await page.click('#keepGoing');
   await page.waitForTimeout(600);
   const back = { year: await year(page), ticks: await ticks(page) };
   out.friendsLink = { mine, afterTheLink: back };
   expect(back.ticks >= mine.ticks && back.ticks < mine.ticks + 3000, `my river came back changed: ${JSON.stringify({ mine, back })}`);
+  await page.close();
+  // Six starts of a second or two, by both buttons: mine is still there and says how old it is.
+  for (let i = 0; i < 6; i++) {
+    page = await open(context, `${URL}?lang=en`);
+    await page.click('#begin');
+    await page.waitForTimeout(1200);
+    await page.close();
+  }
+  page = await open(context, `${URL}?lang=en`);
+  await page.waitForSelector('#keepGoing:not([hidden])');
+  const offered = (await page.textContent('#keepGoing')).trim();
+  // Its own link offers it too, and "another valley" there does not begin over it.
+  await page.goto(`${URL}?lang=en&seed=3&fast=60`);
+  await page.waitForSelector('#keepGoing:not([hidden])');
+  await page.click('#begin');
+  await page.waitForFunction(() => /year [4-9]/.test(document.querySelector('#say').textContent), null, { timeout: 90_000 });
+  await page.close();
+  page = await open(context, `${URL}?lang=en`);
+  await page.waitForSelector('#others button');
+  const listed = await page.locator('#others button').allTextContents();
+  out.manyStarts = { offered, afterAnother: listed };
+  expect(/year ?[5-9]/.test(offered), `after six short starts: ${offered}`);
+  expect(listed.some((l) => /in year [5-9]/.test(l)), `after another valley on my own link: ${JSON.stringify(listed)}`);
+  await context.close();
+}
+{
+  // The first screen does not change under the finger, however slowly the store answers.
+  const context = await browser.newContext();
+  let page = await open(context, `${URL}?lang=en&seed=3&fast=60`);
+  await page.click('#begin');
+  await page.waitForFunction(() => /year [3-9]/.test(document.querySelector('#say').textContent), null, { timeout: 90_000 });
+  await page.close();
+  await context.addInitScript(() => {
+    const real = window.indexedDB.open.bind(window.indexedDB);
+    window.indexedDB.open = (...a) => {
+      const q = {}, r = real(...a);
+      r.onupgradeneeded = () => q.onupgradeneeded?.();
+      r.onerror = () => q.onerror?.();
+      r.onsuccess = () => window.setTimeout(() => { q.result = r.result; q.onsuccess?.(); }, 900);
+      return q;
+    };
+  });
+  page = await open(context, `${URL}?lang=en`);
+  const early = await page.locator('#start button:visible').count();
+  await page.waitForSelector('#begin', { state: 'visible' });
+  const then = await page.locator('#start button:visible').allTextContents();
+  out.slowStore = { buttonsBeforeItAnswers: early, after: then };
+  expect(early === 0 && then[0].startsWith('Go on with your river'), `slow store: ${JSON.stringify(out.slowStore)}`);
   await context.close();
 }
 {

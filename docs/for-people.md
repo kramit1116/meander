@@ -39,3 +39,4 @@ to the person who walks beside you and draws the map. Please read especially:
 - the title of the map: "वह नदी, जिसे लोग कहते थे “…”"
 - the three words that name a land (`src/core/seedwords.ts`)
 - "तुम धुंध बनकर बर्फ़ की ओर लौट चलीं।"
+- on the first screen: "तुम्हारी नदी, साल 5 में", "तुम्हारी नदी, सागर तक पहुँची"

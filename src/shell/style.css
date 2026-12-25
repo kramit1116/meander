@@ -20,7 +20,14 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 #pause p { margin: 0; text-align: center; }
 #pause p:empty { display: none; }
 #resume, #keepGoing { background: var(--ink); color: var(--paper); }
-#keepGoing, #other { margin: 0 0.5rem 0.5rem 0; }
+#keepGoing { margin: 0.25rem 0 0.5rem; line-height: 1.25; border-radius: 1.75rem; }
+#keepGoing small { display: block; font-size: 0.85rem; }
+/* However many rivers are kept, the first screen stays a panel at the foot of the valley. */
+#others { display: flex; flex-wrap: wrap; gap: 0.5rem; max-height: 9.5rem; overflow-y: auto; padding: 3px; }
+#others button { display: flex; flex-direction: column; justify-content: center; line-height: 1.25; border-radius: 1.25rem; padding: 0.375rem 1rem; }
+#others small { font-size: 0.8rem; }
+/* Not shown until it is known what was kept, and holding their place meanwhile. */
+#start.waiting #choose, #start.waiting #yours { visibility: hidden; }
 #begin.second { background: var(--paper); color: var(--ink); }
 #look, #again { position: fixed; right: 1rem; top: calc(0.5rem + env(safe-area-inset-top)); }
 [hidden] { display: none !important; }

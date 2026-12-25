@@ -2,11 +2,11 @@ import '@fontsource/gotu/400.css';
 import './style.css';
 import { advance, newGame, replay } from '../core/replay.ts';
 import { HABITS } from '../core/habits.ts';
-import { River, STEP, type Village } from '../core/river.ts';
+import { River, STEP, YEAR, type Village } from '../core/river.ts';
 import { noteAt, score, villageNote, type Score } from '../core/tune.ts';
 import { LOUDNESS, Sound } from './sound.ts';
 import { handOf, keyZone, tapped, zoneAt, type Zone } from './hand.ts';
-import { jot, later, load, save, type Kept } from './keep.ts';
+import { jot, later, load, save, whole, type Card, type Kept } from './keep.ts';
 import { NAMES, STRINGS, type Lang, type Word } from './strings.ts';
 import { mapSvg } from './map.ts';
 import { readSeed, seedWords } from '../core/seedwords.ts';
@@ -59,8 +59,10 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const held = new Map<string, Zone>();
 let begun = false, spoken = false;
-/** The river kept from last time, if there is one, and one other that is kept too. */
-let kept: Kept | undefined, other: Kept | undefined;
+/** The river kept from last time, if there is one, and every other that is kept too. */
+let kept: Card | undefined, others: Card[] = [];
+/** Saved at least once since this page began playing it. */
+let keptNow = false;
 let tapping = pref.get('tap') === 'yes', taps = new Set<Zone>();
 
 let audio: AudioContext | null = null, sound: Sound | null = null, quiet = pref.get('quiet') === 'yes';
@@ -111,7 +113,9 @@ function reachTheSea() {
 
 function keepIt() {
   // A river that is only being watched by a bot is nobody's to keep.
-  if (!begun || q.has('habit')) return;
+  // Nor is one that has not yet lived a year: a few starts by mistake must not crowd out a real river.
+  if (!begun || q.has('habit') || river.t < YEAR) return;
+  keptNow = true;
   jot(game);
   void save({ version: 1, game, river: river.snapshot() });
 }
@@ -217,6 +221,8 @@ function tell() {
   $('tell').textContent = word(`why_${newest.why.how}`).replace('{n}', String(newest.why.year));
 }
 
+const yearOf = (c: Card) => Math.floor((c.ticks * STEP) / YEAR) + 1;
+
 function words() {
   document.documentElement.lang = lang;
   document.title = word('title');
@@ -226,11 +232,21 @@ function words() {
   $('hintPace').textContent = tapping ? '' : word('hintPace');
   $('begin').textContent = word(kept ? 'another' : 'begin');
   $('begin').classList.toggle('second', !!kept);
-  $('keepGoing').textContent = word('keepGoing');
+  const when = document.createElement('small');
+  when.textContent = kept ? `${word('year')} ${yearOf(kept)}` : '';
+  $('keepGoing').replaceChildren(word('keepGoing'), when);
   $('keepGoing').hidden = !kept;
-  // With a friend's link open, your own river is still one touch away.
-  $('other').textContent = word(asked !== null && !kept ? 'ownRiver' : 'otherRiver');
-  $('other').hidden = !other;
+  // Every other river kept here, one touch away, also with a friend's link open.
+  $('others').replaceChildren(...others.map((c) => {
+    const b = document.createElement('button'), land = document.createElement('small');
+    b.type = 'button';
+    b.textContent = c.atSea ? word('riverAtSea') : word('riverAt').replace('{n}', String(yearOf(c)));
+    land.textContent = seedWords(c.seed, lang);
+    b.append(land);
+    b.addEventListener('click', () => void goOnWith(c));
+    return b;
+  }));
+  $('others').hidden = others.length === 0;
   $('sharedLand').textContent = word('sharedLand');
   $('sharedLand').hidden = asked === null || !!kept;
   $('pauseTitle').textContent = word('menu');
@@ -254,11 +270,24 @@ function start() {
   makeSound();
 }
 $('begin').addEventListener('click', () => {
-  // Beginning anew where a river was kept: a new land, unless a link asked for one.
+  // A land that already has a river of yours is never begun again over it: "another valley" is another.
+  const mine = new Set([kept, ...others].map((c) => c?.seed));
+  if (mine.has(seed)) {
+    while (mine.has(seed)) seed = Math.floor(Math.random() * 32768);
+    river = new River(seed);
+    game = newGame(seed);
+    history.replaceState(null, '', `${location.pathname}?lang=${lang}`);
+    view.paint(river);
+  }
   start();
-  keepIt();
 });
-function goOnWith(from: Kept) {
+let fetching = false;
+async function goOnWith(card: Card) {
+  if (fetching || begun) return;
+  fetching = true;
+  const from: Kept | undefined = await whole(card.key);
+  fetching = false;
+  if (!from || begun) return;
   river = River.restore(from.river);
   game = from.game;
   const further = later(game);
@@ -276,8 +305,7 @@ function goOnWith(from: Kept) {
   keepIt();
   if (river.atSea && river.t > river.seaTime + 6) reachTheSea();
 }
-$('keepGoing').addEventListener('click', () => kept && goOnWith(kept));
-$('other').addEventListener('click', () => other && goOnWith(other));
+$('keepGoing').addEventListener('click', () => kept && void goOnWith(kept));
 
 const pause = $<HTMLDialogElement>('pause');
 function openPause() {
@@ -423,12 +451,19 @@ if (habit) {
   $('begin').click();
   if (river.atSea) reachTheSea();
 } else {
+  // The buttons wait for the store, so that none changes under a finger. A store that does not answer is not waited
+  // for long; longer under a link, where beginning could be beginning over your own river of that land.
+  const start = $('start');
+  start.classList.add('waiting');
+  const answer = () => start.classList.remove('waiting');
+  setTimeout(answer, asked === null ? 2000 : 6000);
   void load().then((all) => {
     if (begun) return;
     // Under a link, the river of that land if there is one; otherwise the one last played.
-    kept = asked === null ? all[0] : all.find((k) => k.game.seed === asked);
-    other = all.find((k) => k !== kept);
+    kept = asked === null ? all[0] : all.find((c) => c.seed === asked);
+    others = all.filter((c) => c !== kept);
     words();
+    answer();
   });
 }
 
@@ -480,6 +515,8 @@ function frame(now: number) {
     }
     for (let i = 0; owed >= STEP && i < 120; i++, owed -= STEP) advance(game, river, hand);
     view.repaint(river);
+    // Kept the moment it is old enough, not at the next quarter minute.
+    if (!keptNow && river.t >= YEAR) keepIt();
     live(dt);
     tell();
     happenings(now);

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { HABITS } from '../src/core/habits.ts';
 import { advance, newGame, replay } from '../src/core/replay.ts';
 import { River } from '../src/core/river.ts';
+import { KEPT, sorted, type Card } from '../src/shell/keep.ts';
 
 const state = (r: River) => JSON.stringify([r.ticks, r.nodes, r.villages, r.lakes, r.dam, r.arms, r.book, r.walker, r.events.length]);
 
@@ -32,4 +33,22 @@ describe('the moves jotted down after the last snapshot', () => {
     }
     expect(state(replay(JSON.parse(JSON.stringify(game)), River.restore(snap)))).toBe(state(live));
   }, 60000);
+});
+
+describe('which rivers are kept', () => {
+  const card = (seed: number, ticks: number, when: number): Card => ({ key: String(seed), seed, ticks, atSea: false, when });
+
+  it('lets the least played go, never the one being played, and lists the last played first', () => {
+    // One long river, played long ago, and then many short ones.
+    const all = [card(3, 20000, 1), ...Array.from({ length: KEPT }, (_, i) => card(100 + i, 700 + i, 10 + i))];
+    const { keep, drop } = sorted(all, 100);
+    expect(keep).toHaveLength(KEPT);
+    expect(drop).toEqual(['101']);
+    expect(keep.map((c) => c.seed)).toContain(3);
+    expect(keep[0]!.seed).toBe(100 + KEPT - 1);
+  });
+
+  it('keeps one for each land', () => {
+    expect(sorted([card(3, 900, 2), { ...card(3, 800, 1), key: 'river' }]).drop).toEqual(['river']);
+  });
 });
