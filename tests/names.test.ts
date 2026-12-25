@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { play } from '../src/core/habits.ts';
 import { nameFor, RULES, type NameId } from '../src/core/names.ts';
 import { readSeed, seedWords } from '../src/core/seedwords.ts';
-import { mapSvg, MAP_DYES } from '../src/shell/map.ts';
+import { mapSvg, MAP_DYES, NAMED, toName } from '../src/shell/map.ts';
 import { NAMES, STRINGS } from '../src/shell/strings.ts';
 
 const plain = (s: string) => s.normalize('NFC').toLowerCase().replace(/^the /, '').replace(/ river$/, '').trim();
@@ -52,12 +52,19 @@ describe('the wall, the mouths and the map', () => {
     for (const a of gated.arms) expect(a.atSea).toBe(true);
   });
 
-  it('shows every village with its name and why it is there, and the words that find the land again', () => {
+  it('names those with most to tell, dots the rest with their year, and has the words that find the land again', () => {
     for (const lang of ['en', 'hi'] as const) {
       const svg = mapSvg(gated, lang);
+      const named = toName(gated.villages);
+      expect(named.size).toBe(Math.min(NAMED, gated.villages.length));
+      // Every name the valley used is on the sheet before any is written twice.
+      const kinds = new Set(gated.villages.map((v) => v.name));
+      expect(new Set([...named].map((v) => v.name)).size).toBe(Math.min(NAMED, kinds.size));
       for (const v of gated.villages) {
-        expect(svg).toContain(`>${NAMES[v.name][lang]}</text>`);
-        expect(svg).toContain(STRINGS[`came_${v.why.how}`][lang].replace('{n}', String(v.why.year)));
+        if (named.has(v)) {
+          expect(svg).toContain(`>${NAMES[v.name][lang]}</text>`);
+          expect(svg).toContain(STRINGS[`came_${v.why.how}`][lang].replace('{n}', String(v.why.year)));
+        } else expect(svg).toContain(`>${v.why.year}</text>`);
       }
       expect(svg).toContain(seedWords(2, lang));
       expect(svg).not.toMatch(/NaN|undefined|Infinity/);
