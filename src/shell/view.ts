@@ -386,8 +386,15 @@ export class View {
         pos[at] = x;
         pos[at + 1] = z;
         pos[at + 2] = j * C - W / 2;
-        const up = i > 1 ? k - 2 * NY : k, down = i < NX - 2 ? k + 2 * NY : k, left = j > 1 ? k - 2 : k, right = j < NY - 2 ? k + 2 : k;
-        const nx = g[up]! - g[down]!, nz = g[left]! - g[right]!, m = Math.hypot(nx, 4 * C, nz);
+        // The slope is taken over a wide patch, three lines of it each way, or a steep flank lying across the grid
+        // is lit in saw teeth.
+        let nx = 0, nz = 0;
+        for (let d = -2; d <= 2; d++) {
+          const w = (3 - Math.abs(d)) / 9, row = T.MathUtils.clamp(i + d, 0, NX - 1) * NY, col = T.MathUtils.clamp(j + d, 0, NY - 1);
+          nx += w * (g[Math.max(0, i - 2) * NY + col]! - g[Math.min(NX - 1, i + 2) * NY + col]!);
+          nz += w * (g[row + T.MathUtils.clamp(j - 2, 0, NY - 1)]! - g[row + T.MathUtils.clamp(j + 2, 0, NY - 1)]!);
+        }
+        const m = Math.hypot(nx, 4 * C, nz);
         norm[at] = nx / m;
         norm[at + 1] = (4 * C) / m;
         norm[at + 2] = nz / m;
