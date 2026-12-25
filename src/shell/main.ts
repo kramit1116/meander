@@ -6,7 +6,9 @@ import { River, STEP, type Village } from '../core/river.ts';
 import { noteAt, score, villageNote, type Score } from '../core/tune.ts';
 import { Sound } from './sound.ts';
 import { handOf, keyZone, zoneAt, type Zone } from './hand.ts';
-import { STRINGS, type Lang, type Word } from './strings.ts';
+import { NAMES, STRINGS, type Lang, type Word } from './strings.ts';
+import { mapSvg } from './map.ts';
+import { readSeed } from '../core/seedwords.ts';
 import { View } from './view.ts';
 
 const q = new URLSearchParams(location.search);
@@ -14,7 +16,8 @@ let lang: Lang = (q.get('lang') ?? localStorage.getItem('meander.lang') ?? (navi
 const word = (w: Word) => STRINGS[w][lang];
 const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
 
-const seed = Number(q.get('seed')) || 1 + Math.floor(Math.random() * 100000);
+// A land can be handed on as three words after the # of the link.
+const seed = readSeed(q.get('seed') ?? decodeURIComponent(location.hash.slice(1))) ?? Math.floor(Math.random() * 32768);
 /** For looking at the game quickly: ?fast=10 */
 const fast = Math.min(60, Number(q.get('fast')) || 1);
 const river = new River(seed), game = newGame(seed), view = new View($<HTMLCanvasElement>('valley'));
@@ -51,6 +54,55 @@ function reachTheSea() {
   $('again').hidden = false;
   words();
   say();
+}
+
+/** The map is open: the river waits. */
+let reading = false;
+function showMap() {
+  reading = true;
+  held.clear();
+  $('sheet').innerHTML = mapSvg(river, lang);
+  const list = $('mapList');
+  list.replaceChildren(...[...river.villages].sort((a, b) => a.x - b.x).map((v) => {
+    const li = document.createElement('li');
+    li.textContent = `${NAMES[v.name][lang]}. ${word(`came_${v.why.how}`).replace('{n}', String(v.why.year))}.`;
+    return li;
+  }));
+  list.setAttribute('aria-label', word('mapList'));
+  $('play').hidden = true;
+  $('name').hidden = true;
+  $('map').hidden = false;
+  $('close').focus();
+}
+function closeMap() {
+  reading = false;
+  $('map').hidden = true;
+  $('play').hidden = false;
+  $('mapButton').focus();
+}
+
+/** A new name stands beside its village for four seconds, one at a time and not too often. */
+let naming: { x: number; y: number; until: number } | null = null, namedAt = 0, read = 0, quietUntil = 0;
+function happenings(now: number) {
+  for (; read < river.events.length; read++) {
+    const e = river.events[read]!;
+    if (e.kind === 'dam' || e.kind === 'gate' || e.kind === 'broke' || e.kind === 'arm') {
+      $('tell').textContent = word(`said_${e.kind}`);
+      $('news').textContent = word(`said_${e.kind}`);
+      quietUntil = now + 7000;
+    } else if (e.kind === 'named' && now > namedAt + 9000) {
+      if (!view.onScreen(river, e.x, e.y, innerWidth, innerHeight)) continue;
+      naming = { x: e.x, y: e.y, until: now + 4000 };
+      namedAt = now;
+      $('name').textContent = NAMES[e.name!][lang];
+      $('tell').textContent = NAMES[e.name!][lang];
+    }
+  }
+  if (now > quietUntil) $('news').textContent = '';
+  const at = naming && now < naming.until ? view.onScreen(river, naming.x, naming.y, innerWidth, innerHeight) : null;
+  $('name').hidden = !at;
+  // Kept clear of the edges, so that a long name is read whole.
+  if (at) $('name').style.transform = `translate(-50%, -100%) translate(${Math.max(110, Math.min(innerWidth - 110, at.x))}px, ${Math.max(90, at.y)}px)`;
 }
 
 /** While playing: a note now and then from where the front is, and the water. */
@@ -93,6 +145,7 @@ function words() {
   $('look').textContent = word(view.lookingBack ? 'goOn' : 'lookBack');
   $('again').textContent = word('another');
   $('quiet').textContent = word(quiet ? 'soundOff' : 'soundOn');
+  for (const [id, w] of [['mapButton', 'map'], ['close', 'close'], ['larger', 'larger'], ['print', 'print'], ['png', 'savePng'], ['svg', 'saveSvg']] as const) $(id).textContent = word(w);
 }
 
 function say() {
@@ -121,6 +174,25 @@ $('language').addEventListener('click', () => {
   words();
   say();
 });
+$('mapButton').addEventListener('click', showMap);
+$('close').addEventListener('click', closeMap);
+/** The whole sheet at once, or large enough to read, moved about with a finger. */
+function enlarge(big: boolean) {
+  $('map').classList.toggle('big', big);
+  $('larger').setAttribute('aria-pressed', String(big));
+  if (big) $('map').scrollLeft = ($('map').scrollWidth - $('map').clientWidth) / 2;
+}
+$('larger').addEventListener('click', () => enlarge(!$('map').classList.contains('big')));
+$('sheet').addEventListener('click', () => enlarge(!$('map').classList.contains('big')));
+$('print').addEventListener('click', () => print());
+// The letters that go into a saved file are fetched only when somebody saves one.
+async function keep(kind: 'svg' | 'png') {
+  const { saveFile, svgFile, pngFile } = await import('./save.ts');
+  const svg = await svgFile(mapSvg.bind(null, river, lang));
+  saveFile(kind === 'svg' ? svg : await pngFile(svg), `meander-${seed}.${kind}`);
+}
+$('svg').addEventListener('click', () => void keep('svg'));
+$('png').addEventListener('click', () => void keep('png'));
 $('look').addEventListener('click', () => {
   view.lookingBack = !view.lookingBack;
   words();
@@ -138,6 +210,10 @@ canvas.addEventListener('pointermove', (e) => {
 for (const end of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) canvas.addEventListener(end, (e) => held.delete(`p${e.pointerId}`));
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('keydown', (e) => {
+  if (reading) {
+    if (e.key === 'Escape') closeMap();
+    return;
+  }
   const z = keyZone(e.key);
   if (z && begun) {
     held.set(e.code, z);
@@ -168,11 +244,11 @@ view.paint(river);
 function frame(now: number) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
-  if (ending) {
+  if (ending && !reading) {
     // The lamps and the tune keep the same time, by the sound's own clock where there is one.
     ending.time += dt * (q.has('fast') ? fast : 1);
     view.lampTime = ending.time;
-  } else if (begun) {
+  } else if (begun && !reading && !ending) {
     owed += dt * fast;
     const hand = handOf(held.values());
     for (let i = 0; owed >= STEP && i < 120; i++, owed -= STEP) advance(game, river, hand);
@@ -184,11 +260,13 @@ function frame(now: number) {
     }
     live(dt);
     tell();
+    happenings(now);
     if (river.year > 0.2 || !spoken) say();
     spoken = true;
     // Let the river run on a moment into the salt water, then turn round.
     if (river.atSea && river.t > river.seaTime + 6) reachTheSea();
   }
+  if (ending) $('name').hidden = true;
   view.draw(river, dt, still);
   // What a test can read without a picture.
   document.body.dataset['at'] = `${river.head.x.toFixed(0)} ${river.head.y.toFixed(1)} ${river.hand.lean} ${river.hand.pace} ${river.ticks}`;

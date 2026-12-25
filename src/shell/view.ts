@@ -35,6 +35,7 @@ export class View {
   private readonly rain: T.LineSegments;
   private readonly bridges: T.InstancedMesh;
   private readonly walker = new T.Group();
+  private readonly wall: T.InstancedMesh;
   private season: Light = light(0);
   private readonly fish: T.Points;
   private readonly birds: T.InstancedMesh;
@@ -91,6 +92,10 @@ export class View {
     this.lamps.frustumCulled = false;
     this.bridges = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial({ color: '#6b4a32' }), 200);
     this.bridges.frustumCulled = false;
+    this.wall = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial({ color: '#8c8478' }), 2);
+    this.wall.frustumCulled = false;
+    this.wall.count = 0;
+    this.scene.add(this.wall);
     // A small figure with a bundle, and one lamp a little apart from the others.
     const dress = new T.MeshLambertMaterial({ color: '#b8694f' });
     const body = new T.Mesh(new T.ConeGeometry(2.6, 7, 6), dress), head = new T.Mesh(new T.IcosahedronGeometry(1.5, 0), dress);
@@ -161,6 +166,29 @@ export class View {
     this.paintHuts(r, lampMoments);
     this.paintTrees(r, fields);
     this.paintBridges(r);
+    this.paintDam(r);
+  }
+
+  /** A wall across the narrow place: whole, opened in the middle, or two stumps. */
+  private paintDam(r: River) {
+    const dam = r.dam;
+    if (!dam) return;
+    const m = new T.Matrix4(), q = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), -dam.turn);
+    const nx = -Math.sin(dam.turn), ny = Math.cos(dam.turn), z = sample(r.g, dam.x, dam.y);
+    const parts: [off: number, long: number][] = dam.state === 'standing' ? [[0, 1.5]] : dam.state === 'gate' ? [[-0.5, 0.55], [0.5, 0.55]] : [[-0.75, 0.3], [0.75, 0.3]];
+    parts.forEach(([off, long], i) => {
+      const d = (off * dam.span) / 2;
+      m.compose(new T.Vector3(dam.x + nx * d, z + 6, dam.y + ny * d), q, new T.Vector3(7, dam.state === 'broken' ? 9 : 14, long * dam.span));
+      this.wall.setMatrixAt(i, m);
+    });
+    this.wall.count = parts.length;
+    this.wall.instanceMatrix.needsUpdate = true;
+  }
+
+  /** Where a place in the valley is on the screen, or null when it is behind or off it. */
+  onScreen(r: River, x: number, y: number, w: number, h: number): { x: number; y: number } | null {
+    const p = new T.Vector3(x, sample(r.g, x, y) + 10, y).project(this.cam);
+    return p.z < 1 && Math.abs(p.x) < 0.95 && Math.abs(p.y) < 0.9 ? { x: ((p.x + 1) / 2) * w, y: ((1 - p.y) / 2) * h } : null;
   }
 
   private paintBridges(r: River) {
@@ -234,6 +262,13 @@ export class View {
     const bed: Node[] = r.nodes;
     // Just over the bank: the grid of the ground is coarser than a young river, and would show through it.
     strip(bed, (i) => bed[i]!.b + r.depth(bed[i]!) + 0.5, [1, 1, 1], r.atSea ? 0 : 6);
+    for (const arm of r.arms) if (arm.pts.length > 1) strip(arm.pts, (i) => arm.pts[i]!.b + 2.4, [0.97, 0.98, 0.98], arm.atSea ? 0 : 4);
+    // Behind a whole wall the water stands wide.
+    const at = r.damNode;
+    if (r.dam && r.dam.state !== 'broken' && at > 14) {
+      const full = Math.min(1, r.dam.V / 5000), top = bed[at]!.b + r.depth(bed[at]!) + 1;
+      strip(bed.slice(at - 14, at + 1).map((o, i) => ({ x: o.x, y: o.y, w: o.w * (1 + 2.6 * full * Math.sin(Math.PI * 0.55 * (i / 14))) })), (i) => Math.max(top, bed[at - 14 + i]!.b + r.depth(bed[at - 14 + i]!) + 0.7), [0.86, 0.92, 0.92]);
+    }
     for (const lake of r.lakes) if (lake.V > lake.V0 * 0.1) strip(lake.pts, (i) => lake.pts[i]!.z + 0.2, [0.74, 0.8, 0.8]);
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(P, 3));

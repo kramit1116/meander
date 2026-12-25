@@ -15,3 +15,20 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 #look, #again { position: fixed; right: 1rem; top: calc(0.5rem + env(safe-area-inset-top)); }
 [hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#mapButton { position: fixed; left: 1rem; bottom: calc(0.75rem + env(safe-area-inset-bottom)); font-size: 0.9rem; }
+#name { position: fixed; left: 0; top: 0; margin: 0; max-width: 13rem; padding: 0.25rem 0.75rem; text-align: center; background: var(--paper); border-radius: 0.75rem; pointer-events: none; }
+#news { position: fixed; left: 1rem; right: 1rem; bottom: calc(4.5rem + env(safe-area-inset-bottom)); margin: 0 auto; width: fit-content; max-width: calc(100vw - 2rem); padding: 0.5rem 1rem; text-align: center; background: var(--paper); border-radius: 1rem; pointer-events: none; }
+#news:empty { display: none; }
+#map { position: fixed; inset: 0; overflow: auto; background: #cfc8b4; }
+.tools { position: sticky; top: 0; left: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; padding: calc(0.5rem + env(safe-area-inset-top)) 0.5rem 0.5rem; background: #cfc8b4; }
+.tools button { font-size: 0.9rem; padding: 0.25rem 0.9rem; }
+#sheet svg { display: block; width: min(100% - 1rem, 60rem); height: auto; margin: 0 auto 1rem; cursor: zoom-in; }
+#map.big #sheet svg { width: max(52rem, min(100% - 1rem, 75rem)); margin: 0 0 1rem; cursor: zoom-out; }
+#larger[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html, body { height: auto; overflow: visible; background: none; }
+  #valley, #play, #start, #name, .tools, #mapList { display: none !important; }
+  #map { position: static; overflow: visible; background: none; }
+  #sheet svg, #map.big #sheet svg { width: 210mm; height: 296mm; margin: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
