@@ -9,6 +9,8 @@ end the valley turns round, the lamps are lit from the snow to the shore, and yo
 It is for somebody tired in the evening, with one thumb free, and for the child beside them who asks where water
 goes. There is no score and nothing to fail. In English and Hindi.
 
+**Play it: <https://meander-green.vercel.app>**
+
 ![Evening at the sea: the whole river as one bright line, lamps in every village along it](docs/pictures/the-sea.jpg)
 
 ## Run it
